@@ -56,47 +56,45 @@ export default function BookAppointmentPage() {
         </CardHeader>
         <form onSubmit={handleBooking}>
           <CardContent className="space-y-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="space-y-4">
-                 <div className="space-y-2">
-                    <Label htmlFor="service">Service Type</Label>
-                    <Select onValueChange={setService} value={service}>
-                      <SelectTrigger id="service">
-                        <SelectValue placeholder="Select a service" />
-                      </SelectTrigger>
-                      <SelectContent>
-                        <SelectItem value="SOG">SOG (Summary of Grades)</SelectItem>
-                        <SelectItem value="Prospectus Evaluation">Prospectus Evaluation</SelectItem>
-                      </SelectContent>
-                    </Select>
-                  </div>
-                   <div className="space-y-2">
-                    <Label>Date</Label>
-                    <div className="rounded-md border">
-                        <Calendar
-                          mode="single"
-                          selected={date}
-                          onSelect={setDate}
-                          disabled={(day) => day < new Date() || day.getDay() === 0 || day.getDay() === 6}
-                        />
-                    </div>
-                  </div>
+            <div className="space-y-2">
+              <Label htmlFor="service">Service Type</Label>
+              <Select onValueChange={setService} value={service}>
+                <SelectTrigger id="service" className="max-w-sm">
+                  <SelectValue placeholder="Select a service" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="SOG">SOG (Summary of Grades)</SelectItem>
+                  <SelectItem value="Prospectus Evaluation">Prospectus Evaluation</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            
+            <div className="space-y-4">
+              <Label>Date</Label>
+              <div className="rounded-md border flex justify-center">
+                  <Calendar
+                    mode="single"
+                    selected={date}
+                    onSelect={setDate}
+                    disabled={(day) => day < new Date() || day.getDay() === 0 || day.getDay() === 6}
+                  />
               </div>
-              <div className="space-y-2">
-                <Label>Available Time Slots</Label>
-                <div className="grid grid-cols-2 lg:grid-cols-3 gap-2">
-                  {timeSlots.map(slot => (
-                    <Button
-                      key={slot}
-                      type="button"
-                      variant={time === slot ? 'default' : 'outline'}
-                      onClick={() => setTime(slot)}
-                      className={cn(time === slot && "bg-primary text-primary-foreground")}
-                    >
-                      {slot}
-                    </Button>
-                  ))}
-                </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label>Available Time Slots</Label>
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
+                {timeSlots.map(slot => (
+                  <Button
+                    key={slot}
+                    type="button"
+                    variant={time === slot ? 'default' : 'outline'}
+                    onClick={() => setTime(slot)}
+                    className={cn(time === slot && "bg-primary text-primary-foreground")}
+                  >
+                    {slot}
+                  </Button>
+                ))}
               </div>
             </div>
 
