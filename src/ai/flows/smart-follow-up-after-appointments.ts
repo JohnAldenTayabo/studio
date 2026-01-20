@@ -9,7 +9,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { sendEmail } from '@/src/services/email';
+import { sendEmail } from '@/services/email';
 
 const SmartFollowUpAfterAppointmentsInputSchema = z.object({
   studentEmail: z.string().email().describe('The email address of the student.'),
@@ -33,9 +33,7 @@ const followUpPrompt = ai.definePrompt({
   name: 'followUpPrompt',
   input: {schema: SmartFollowUpAfterAppointmentsInputSchema},
   output: {schema: z.string().describe('The content of the follow-up email.')},
-  prompt: `You are an AI assistant designed to compose follow-up emails to students after their appointments with the registrar.\n\n  Compose a personalized email to the student with the following information:\n  - A thank you for attending their appointment.\n  - A brief summary of the appointment type: {{{appointmentType}}}.\n  - The date of the appointment: {{{appointmentDate}}}.\n  - An invitation to provide feedback or ask any remaining questions.\n  - Include any additional notes from the registrar: {{{additionalNotes}}}.\n\n  The email should be professional, friendly, and concise.  Make sure to address the student using their name, which can be derived from the email address {{{studentEmail}}}.\n  Ensure the student's name is properly capitalized in the greeting.
-  The email should be in HTML format.
-  `,
+  prompt: `You are an AI assistant designed to compose follow-up emails to students after their appointments with the registrar.\n\n  Compose a personalized email to the student with the following information:\n  - A thank you for attending their appointment.\n  - A brief summary of the appointment type: {{{appointmentType}}}.\n  - The date of the appointment: {{{appointmentDate}}}.\n  - An invitation to provide feedback or ask any remaining questions.\n  - Include any additional notes from the registrar: {{{additionalNotes}}}.\n\n  The email should be professional, friendly, and concise.  Make sure to address the student using their name, which can be derived from the email address {{{studentEmail}}}.\n  Ensure the student's name is properly capitalized in the greeting.\n  The email should be in HTML format.\n  `,
 });
 
 const smartFollowUpAfterAppointmentsFlow = ai.defineFlow(
