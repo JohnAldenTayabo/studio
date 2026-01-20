@@ -49,7 +49,7 @@ const smartFollowUpAfterAppointmentsFlow = ai.defineFlow(
       const emailResult = await sendEmail({
         to: input.studentEmail,
         subject: `Follow-up after your ${input.appointmentType} appointment`,
-        html: emailContent!.text,
+        html: emailContent!,
       });
 
       if (emailResult.success) {
