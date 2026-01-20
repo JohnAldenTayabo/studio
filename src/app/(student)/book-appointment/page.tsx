@@ -72,7 +72,7 @@ export default function BookAppointmentPage() {
                   </div>
                    <div className="space-y-2">
                     <Label>Date</Label>
-                    <div className="rounded-md border flex justify-center">
+                    <div className="rounded-md border">
                         <Calendar
                           mode="single"
                           selected={date}
