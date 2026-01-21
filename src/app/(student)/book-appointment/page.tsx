@@ -71,11 +71,12 @@ export default function BookAppointmentPage() {
             
             <div className="space-y-4">
               <Label>Date</Label>
-              <div className="rounded-md border flex justify-center">
+              <div className="flex justify-center">
                   <Calendar
                     mode="single"
                     selected={date}
                     onSelect={setDate}
+                    className="rounded-md border"
                     disabled={(day) => day < new Date() || day.getDay() === 0 || day.getDay() === 6}
                   />
               </div>
