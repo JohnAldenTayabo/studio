@@ -13,12 +13,12 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
         x="0"
         y="15"
         fontFamily="var(--font-headline), sans-serif"
-        fontSize="16"
+        fontSize="14"
         fontWeight="bold"
         fill="currentColor"
         className="font-headline"
       >
-        ICCT
+      SystemPrototype
       </text>
     </svg>
   );

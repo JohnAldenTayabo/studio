@@ -8,6 +8,7 @@ import { LayoutDashboard, CalendarPlus, LogOut, Settings } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { User } from "lucide-react";
 
 export default function StudentLayout({
   children,
@@ -77,6 +78,8 @@ export default function StudentLayout({
             <DropdownMenuContent align="end">
               <DropdownMenuLabel>My Account</DropdownMenuLabel>
               <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/Profile"><User className="mr-2 h-4 w-4" />Profile</Link></DropdownMenuItem>
               <DropdownMenuItem asChild>
                   <Link href="/dashboard"><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
               </DropdownMenuItem>
