@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
+import { Textarea } from '@/components/ui/textarea';
 
 const timeSlots = [
   '09:00 AM', '09:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
@@ -19,6 +20,7 @@ export default function BookAppointmentPage() {
   const [service, setService] = useState<string>();
   const [date, setDate] = useState<Date | undefined>(new Date());
   const [time, setTime] = useState<string>();
+  const [notes, setNotes] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const router = useRouter();
@@ -97,6 +99,17 @@ export default function BookAppointmentPage() {
                   </Button>
                 ))}
               </div>
+            </div>
+            
+            <div className="space-y-2">
+              <Label htmlFor="notes">Additional Notes (Optional)</Label>
+              <Textarea
+                id="notes"
+                placeholder="Enter any additional information or notes for your appointment..."
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={3}
+              />
             </div>
 
             <Button type="submit" className="w-full" disabled={isLoading || !service || !date || !time}>
