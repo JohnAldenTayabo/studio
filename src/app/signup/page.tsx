@@ -50,6 +50,10 @@ export default function SignupPage() {
               <Input id="name" type="text" placeholder="Juan Dela Cruz" required disabled={isLoading} />
             </div>
             <div className="space-y-2">
+              <Label htmlFor="student-id">Student ID</Label>
+              <Input id="student-id" type="text" placeholder="UA2000123456" required disabled={isLoading} />
+            </div>
+            <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
               <Input id="email" type="email" placeholder="you@example.com" required disabled={isLoading} />
             </div>
