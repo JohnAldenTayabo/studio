@@ -16,7 +16,6 @@ import { Logo } from '@/components/icons/logo';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
   LayoutDashboard,
-  CalendarCheck,
   Settings,
   LogOut,
   ChevronDown,
@@ -80,18 +79,6 @@ export default function AdminLayout({
                 <Link href="/admin/dashboard">
                   <LayoutDashboard />
                   <span>Dashboard</span>
-                </Link>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                asChild
-                isActive={pathname.startsWith('/admin/appointments')}
-                tooltip="Appointments"
-              >
-                <Link href="/admin/appointments">
-                  <CalendarCheck />
-                  <span>Appointments</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>
