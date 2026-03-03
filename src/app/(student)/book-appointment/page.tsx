@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -10,7 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
+import { Upload, X, FileText } from 'lucide-react';
 
 const timeSlots = [
   '09:00 AM', '09:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
@@ -18,17 +18,31 @@ const timeSlots = [
 ];
 
 export default function BookAppointmentPage() {
-  const [service, setService] = useState<string>();
+  const [service, setService] = useState<string>('');
   const [date, setDate] = useState<Date | undefined>(new Date());
-  const [time, setTime] = useState<string>();
+  const [time, setTime] = useState<string>('');
   const [name, setName] = useState('');
   const [studentId, setStudentId] = useState('');
   const [email, setEmail] = useState('');
   const [contactNumber, setContactNumber] = useState('');
-  const [notes, setNotes] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   const router = useRouter();
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files && e.target.files[0]) {
+      setSelectedFile(e.target.files[0]);
+    }
+  };
+
+  const handleRemoveFile = () => {
+    setSelectedFile(null);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
+    }
+  };
 
   const handleBooking = (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,7 +56,6 @@ export default function BookAppointmentPage() {
     }
 
     setIsLoading(true);
-    // Simulate API call
     setTimeout(() => {
       toast({
         title: 'Appointment Booked!',
@@ -54,19 +67,20 @@ export default function BookAppointmentPage() {
   };
 
   return (
-    <div>
+    <div className="container mx-auto py-6 px-4">
       <h1 className="text-2xl font-bold font-headline tracking-tight mb-6">Book an Appointment</h1>
-      <Card className="mx-auto max-w-3xl">
+      <Card className="mx-auto max-w-4xl">
         <CardHeader>
           <CardTitle>New Appointment</CardTitle>
           <CardDescription>Fill out the form below to schedule your visit.</CardDescription>
         </CardHeader>
         <form onSubmit={handleBooking}>
-          <CardContent className="space-y-8">
+          <CardContent className="space-y-6">
+            {/* Service Type */}
             <div className="space-y-2">
               <Label htmlFor="service">Service Type</Label>
               <Select onValueChange={setService} value={service}>
-                <SelectTrigger id="service" className="max-w-sm">
+                <SelectTrigger id="service" className="w-full md:max-w-sm">
                   <SelectValue placeholder="Select a service" />
                 </SelectTrigger>
                 <SelectContent>
@@ -76,37 +90,44 @@ export default function BookAppointmentPage() {
               </Select>
             </div>
 
-            <div className="flex flex-col gap-8">
-              <div className="flex-1 space-y-2 flex flex-col items-center">
-                  <Label className="self-start">Appointment Date & Time</Label>
-                  <div className="border rounded-md p-0">
-                      <Calendar
-                          mode="single"
-                          selected={date}
-                          onSelect={setDate}
-                          className="rounded-md"
-                      />
+            {/* Date & Time Selection - Responsive Layout */}
+            <div className="space-y-4">
+              <Label>Appointment Date & Time</Label>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {/* Calendar */}
+                <div className="flex justify-center">
+                  <div className="border rounded-md">
+                    <Calendar
+                      mode="single"
+                      selected={date}
+                      onSelect={setDate}
+                      className="rounded-md"
+                    />
                   </div>
-              </div>
-              
-              <div className="flex-1 space-y-2">
-                  <Label>Available Time Slots</Label>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2">
-                      {timeSlots.map(slot => (
-                          <Button
-                              key={slot}
-                              type="button"
-                              variant={time === slot ? 'default' : 'outline'}
-                              onClick={() => setTime(slot)}
-                              className={cn(time === slot && "bg-primary text-primary-foreground")}
-                          >
-                              {slot}
-                          </Button>
-                      ))}
+                </div>
+                
+                {/* Time Slots */}
+                <div className="space-y-2">
+                  <Label className="text-sm text-muted-foreground">Available Time Slots</Label>
+                  <div className="grid grid-cols-2 gap-2">
+                    {timeSlots.map(slot => (
+                      <Button
+                        key={slot}
+                        type="button"
+                        variant={time === slot ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => setTime(slot)}
+                        className={cn(time === slot && "bg-primary text-primary-foreground")}
+                      >
+                        {slot}
+                      </Button>
+                    ))}
                   </div>
+                </div>
               </div>
-          </div>
+            </div>
 
+            {/* User Information */}
             <div className="space-y-4">
               <h2 className="text-lg font-semibold">Your Information</h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -159,15 +180,56 @@ export default function BookAppointmentPage() {
                 </div>
               </div>
               
+              {/* File Upload - Replaced Notes */}
               <div className="space-y-2">
-                <Label htmlFor="notes">Additional Notes</Label>
-                <Textarea
-                  id="notes"
-                  placeholder="Enter any additional information"
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  rows={3}
-                />
+                <Label htmlFor="document">Add a Document</Label>
+                <div className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-gray-400 transition-colors">
+                  {selectedFile ? (
+                    <div className="flex items-center justify-center gap-3">
+                      <FileText className="h-8 w-8 text-blue-500" />
+                      <div className="flex-1 text-left">
+                        <p className="font-medium text-sm">{selectedFile.name}</p>
+                        <p className="text-xs text-muted-foreground">
+                          {(selectedFile.size / 1024).toFixed(1)} KB
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        onClick={handleRemoveFile}
+                      >
+                        <X className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  ) : (
+                    <>
+                      <input
+                        ref={fileInputRef}
+                        id="document"
+                        type="file"
+                        className="hidden"
+                        onChange={handleFileChange}
+                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                      />
+                      <Upload className="h-10 w-10 mx-auto text-gray-400 mb-2" />
+                      <p className="text-sm text-gray-600 mb-1">
+                        Click to upload or drag and drop
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        PDF, DOC, DOCX, JPG, or PNG (max. 10MB)
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        className="mt-4"
+                        onClick={() => fileInputRef.current?.click()}
+                      >
+                        Select File
+                      </Button>
+                    </>
+                  )}
+                </div>
               </div>
             </div>
             

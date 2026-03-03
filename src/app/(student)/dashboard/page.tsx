@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card"
@@ -19,6 +22,13 @@ const serviceIcons: { [key: string]: React.ReactNode } = {
 };
 
 export default function StudentDashboard() {
+  const [userRole, setUserRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    // This code runs only on the client
+    setUserRole(localStorage.getItem('user_role'));
+  }, []);
+
   const studentAppointments = appointments.slice(0, 3); // Mock: show first 3 appointments for this student
   const upcomingAppointments = studentAppointments.filter(a => a.status === 'Confirmed' || a.status === 'Pending');
   const pastAppointments = studentAppointments.filter(a => a.status === 'Completed' || a.status === 'Cancelled');
@@ -27,12 +37,14 @@ export default function StudentDashboard() {
     <div className="grid flex-1 items-start gap-4 md:gap-8">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold font-headline tracking-tight">Your Dashboard</h1>
-        <Button asChild>
-          <Link href="/book-appointment">
-            <CalendarPlus className="mr-2 h-4 w-4" />
-            Book New Appointment
-          </Link>
-        </Button>
+        {userRole === 'student' && (
+          <Button asChild>
+            <Link href="/book-appointment">
+              <CalendarPlus className="mr-2 h-4 w-4" />
+              Book New Appointment
+            </Link>
+          </Button>
+        )}
       </div>
 
       <div className="space-y-6">
@@ -61,9 +73,11 @@ export default function StudentDashboard() {
           ) : (
             <div className="text-center py-12 border-2 border-dashed rounded-lg">
               <p className="text-muted-foreground">You have no upcoming appointments.</p>
-              <Button variant="link" asChild className="mt-2">
-                <Link href="/book-appointment">Book one now</Link>
-              </Button>
+              {userRole === 'student' && (
+                <Button variant="link" asChild className="mt-2">
+                  <Link href="/book-appointment">Book one now</Link>
+                </Button>
+              )}
             </div>
           )}
         </section>

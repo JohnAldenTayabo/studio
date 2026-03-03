@@ -18,11 +18,13 @@ export default function StudentLayout({
   const pathname = usePathname();
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
+  const [userRole, setUserRole] = useState<string | null>(null);
 
   useEffect(() => {
     setIsClient(true);
-    const userRole = localStorage.getItem('user_role');
-    if (userRole !== 'student' && userRole !== 'admin') { // admin can also view student pages
+    const role = localStorage.getItem('user_role');
+    setUserRole(role);
+    if (role !== 'student' && role !== 'admin') { // admin can also view student pages
       router.replace('/login');
     }
   }, [router]);
@@ -53,12 +55,14 @@ export default function StudentLayout({
           >
             Dashboard
           </Link>
-          <Link
-            href="/book-appointment"
-            className={`transition-colors hover:text-foreground ${pathname === '/book-appointment' ? 'text-foreground' : 'text-muted-foreground'}`}
-          >
-            Book Appointment
-          </Link>
+          {userRole === 'student' && (
+            <Link
+              href="/book-appointment"
+              className={`transition-colors hover:text-foreground ${pathname === '/book-appointment' ? 'text-foreground' : 'text-muted-foreground'}`}
+            >
+              Book Appointment
+            </Link>
+          )}
         </nav>
         <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
             <div className='md:hidden'>
@@ -83,9 +87,11 @@ export default function StudentLayout({
               <DropdownMenuItem asChild>
                   <Link href="/dashboard"><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
               </DropdownMenuItem>
-              <DropdownMenuItem asChild>
-                <Link href="/book-appointment"><CalendarPlus className="mr-2 h-4 w-4" />Book Appointment</Link>
-              </DropdownMenuItem>
+              {userRole === 'student' && (
+                <DropdownMenuItem asChild>
+                  <Link href="/book-appointment"><CalendarPlus className="mr-2 h-4 w-4" />Book Appointment</Link>
+                </DropdownMenuItem>
+              )}
               <DropdownMenuItem disabled>
                 <Settings className="mr-2 h-4 w-4" />
                 Settings
