@@ -54,13 +54,13 @@ export default function SignupPage() {
   const backgroundUrl = PlaceHolderImages.find(p => p.id === 'login-background')?.imageUrl || '';
 
   return (
-    <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
+    <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-5">
       <div 
-        className="hidden bg-cover bg-center lg:block"
+        className="hidden bg-cover bg-center lg:col-span-2 lg:block"
         style={{ backgroundImage: `url(${backgroundUrl})` }}
       />
-      <div className="flex items-center justify-center py-12">
-        <div className="mx-auto w-[380px] space-y-6">
+      <div className="flex items-center justify-center py-12 lg:col-span-3">
+        <div className="mx-auto w-[450px] space-y-6">
           <div className="space-y-2 text-center">
             <Logo className="mx-auto h-8 w-auto text-primary" />
             <h1 className="font-headline text-3xl font-bold">Create an Account</h1>
