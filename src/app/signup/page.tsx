@@ -55,10 +55,12 @@ export default function SignupPage() {
 
   return (
     <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-5">
-      <div 
-        className="hidden bg-cover bg-center lg:col-span-2 lg:block rounded-r-2xl"
-        style={{ backgroundImage: `url(${backgroundUrl})` }}
-      />
+      <div className="hidden lg:block lg:col-span-2 py-24">
+        <div 
+          className="w-full h-full bg-cover bg-center rounded-r-2xl"
+          style={{ backgroundImage: `url(${backgroundUrl})` }}
+        />
+      </div>
       <div className="flex items-center justify-center py-12 lg:col-span-3">
         <div className="mx-auto w-[450px] space-y-6">
           <div className="space-y-2 text-center">
