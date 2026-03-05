@@ -56,7 +56,7 @@ export default function SignupPage() {
   return (
     <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-5">
       <div 
-        className="hidden bg-cover bg-center lg:col-span-2 lg:block"
+        className="hidden bg-cover bg-center lg:col-span-2 lg:block rounded-r-2xl"
         style={{ backgroundImage: `url(${backgroundUrl})` }}
       />
       <div className="flex items-center justify-center py-12 lg:col-span-3">
@@ -67,7 +67,7 @@ export default function SignupPage() {
             <p className="text-muted-foreground">Enter your details to get started</p>
           </div>
 
-          <div className="rounded-xl p-8 shadow-lg border bg-card">
+          <div className="rounded-2xl p-8 shadow-lg border bg-card">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(handleSignup)} className="space-y-4">
                 <FormField
