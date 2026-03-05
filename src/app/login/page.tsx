@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -186,7 +187,7 @@ export default function LoginPage() {
                     <Link href="/help-center" className="text-primary hover:underline">
                         Help Center / Support
                     </Link>
-                    <Link href="#" className="font-medium text-primary hover:underline">
+                    <Link href="/forgot-password" className="font-medium text-primary hover:underline">
                         Forgot Password?
                     </Link>
                 </div>
