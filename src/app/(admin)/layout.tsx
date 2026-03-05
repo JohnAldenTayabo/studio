@@ -19,6 +19,7 @@ import {
   Settings,
   LogOut,
   ChevronDown,
+  CalendarDays,
 } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -79,6 +80,18 @@ export default function AdminLayout({
                 <Link href="/admin/dashboard">
                   <LayoutDashboard />
                   <span>Dashboard</span>
+                </Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+            <SidebarMenuItem>
+              <SidebarMenuButton
+                asChild
+                isActive={pathname.startsWith('/admin/appointments')}
+                tooltip="Appointments"
+              >
+                <Link href="/admin/appointments">
+                  <CalendarDays />
+                  <span>Appointments</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

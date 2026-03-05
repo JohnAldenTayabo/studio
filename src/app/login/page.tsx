@@ -17,7 +17,6 @@ export default function LoginPage() {
   
   // State management
   const [email, setEmail] = useState('');
-  const [studentId, setStudentId] = useState(''); // Added state for Student ID
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -35,7 +34,6 @@ export default function LoginPage() {
           description: "Welcome back, Admin! Redirecting to dashboard...",
         });
         localStorage.setItem('user_role', 'admin');
-        localStorage.setItem('student_id', studentId);
         router.push('/admin/dashboard');
       } else if (email && password) { // Mock student login
         toast({
@@ -43,7 +41,6 @@ export default function LoginPage() {
           description: "Welcome! Redirecting to your dashboard...",
         });
         localStorage.setItem('user_role', 'student');
-        localStorage.setItem('student_id', studentId);
         router.push('/dashboard');
       } else {
         toast({
@@ -81,19 +78,6 @@ export default function LoginPage() {
               />
             </div>
             
-            {/* Added Student ID Field */}
-            <div className="space-y-2">
-              <Label htmlFor="student-id">Student ID</Label>
-              <Input
-                id="student-id"
-                type="text"
-                placeholder="UA2000123456"
-                value={studentId}
-                onChange={(e) => setStudentId(e.target.value)}
-                disabled={isLoading}
-              />
-            </div>
-
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <div className="relative">
