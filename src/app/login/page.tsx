@@ -87,8 +87,8 @@ export default function LoginPage() {
       <Card className="w-full max-w-sm relative">
         <Button 
             type="button" 
-            variant="link"
-            className="absolute top-2 right-2 text-xs text-muted-foreground h-auto p-1"
+            variant="outline"
+            className="absolute top-4 right-4 text-xs h-auto px-2 py-1"
             onClick={toggleLoginMode}
         >
             {isStudentLogin ? 'Admin Login' : 'Student Login'}
