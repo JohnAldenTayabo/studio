@@ -81,15 +81,21 @@ export default function LoginPage() {
             
             <div className="space-y-2">
               <Label htmlFor="student-id">Student ID</Label>
-              <Input
-                id="student-id"
-                type="text"
-                placeholder="UA20237847"
-                required
-                value={studentId}
-                onChange={(e) => setStudentId(e.target.value)}
-                disabled={isLoading}
-              />
+              <div className="relative">
+                <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground text-sm">
+                  Ex.
+                </span>
+                <Input
+                  id="student-id"
+                  type="text"
+                  placeholder="UA20237847"
+                  required
+                  value={studentId}
+                  onChange={(e) => setStudentId(e.target.value)}
+                  disabled={isLoading}
+                  className="pl-10"
+                />
+              </div>
             </div>
 
             <div className="space-y-2">
