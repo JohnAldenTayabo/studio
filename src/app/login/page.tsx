@@ -183,7 +183,7 @@ export default function LoginPage() {
                 />
                 
                 <div className="flex items-center justify-between text-sm">
-                    <Link href="#" className="text-muted-foreground hover:underline">
+                    <Link href="/help-center" className="text-primary hover:underline">
                         Help Center / Support
                     </Link>
                     <Link href="#" className="font-medium text-primary hover:underline">

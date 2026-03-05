@@ -4,7 +4,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Logo } from '@/components/icons/logo';
-import { LayoutDashboard, CalendarPlus, LogOut, Settings } from 'lucide-react';
+import { LayoutDashboard, CalendarPlus, LogOut, Settings, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
@@ -63,6 +63,12 @@ export default function StudentLayout({
               Book Appointment
             </Link>
           )}
+           <Link
+            href="/help-center"
+            className={`transition-colors hover:text-foreground ${pathname === '/help-center' ? 'text-foreground' : 'text-muted-foreground'}`}
+          >
+            Help Center
+          </Link>
         </nav>
         <div className="flex w-full items-center gap-4 md:ml-auto md:gap-2 lg:gap-4">
             <div className='md:hidden'>
@@ -90,6 +96,9 @@ export default function StudentLayout({
                   <Link href="/book-appointment"><CalendarPlus className="mr-2 h-4 w-4" />Book Appointment</Link>
                 </DropdownMenuItem>
               )}
+               <DropdownMenuItem asChild>
+                  <Link href="/help-center"><HelpCircle className="mr-2 h-4 w-4" />Help Center</Link>
+              </DropdownMenuItem>
               <DropdownMenuItem disabled>
                 <Settings className="mr-2 h-4 w-4" />
                 Settings
