@@ -55,7 +55,7 @@ export default function SignupPage() {
 
   return (
     <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-5">
-      <div className="hidden lg:block lg:col-span-2 py-24">
+      <div className="hidden lg:block lg:col-span-2 py-32">
         <div 
           className="w-full h-full bg-cover bg-center rounded-r-2xl"
           style={{ backgroundImage: `url(${backgroundUrl})` }}
