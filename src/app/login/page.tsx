@@ -21,6 +21,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/icons/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -29,6 +30,8 @@ export default function LoginPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [isStudentLogin, setIsStudentLogin] = useState(true);
+
+  const backgroundUrl = PlaceHolderImages.find(img => img.id === 'login-background')?.imageUrl;
 
   const loginSchema = useMemo(() => z.object({
     email: z.string().email({ message: "Please enter a valid email." }),
@@ -83,8 +86,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-sm relative">
+    <div 
+      className="flex min-h-screen items-center justify-center p-4 bg-cover bg-center"
+      style={{
+        backgroundImage: `url(${backgroundUrl})`,
+      }}
+    >
+      <Card className="w-full max-w-sm relative bg-card/80 backdrop-blur-sm border-2 border-primary/30">
         <Button 
             type="button" 
             variant="outline"

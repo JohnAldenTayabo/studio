@@ -21,6 +21,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/icons/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const signupSchema = z.object({
   name: z.string().min(1, { message: 'Full name is required.' }),
@@ -34,6 +35,8 @@ export default function SignupPage() {
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+
+  const backgroundUrl = PlaceHolderImages.find(img => img.id === 'login-background')?.imageUrl;
 
   const form = useForm<z.infer<typeof signupSchema>>({
     resolver: zodResolver(signupSchema),
@@ -61,8 +64,13 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-sm">
+    <div 
+      className="flex min-h-screen items-center justify-center p-4 bg-cover bg-center"
+      style={{
+        backgroundImage: `url(${backgroundUrl})`,
+      }}
+    >
+      <Card className="w-full max-w-sm bg-card/80 backdrop-blur-sm border-2 border-primary/30">
         <CardHeader className="text-center">
           <div className="mx-auto mb-4">
              <Logo className="h-8 w-auto text-primary"/>
