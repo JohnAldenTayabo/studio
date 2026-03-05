@@ -47,8 +47,8 @@ export default function LoginPage() {
     },
   });
 
-  const handleRoleChange = (isStudent: boolean) => {
-    setIsStudentLogin(isStudent);
+  const toggleLoginMode = () => {
+    setIsStudentLogin(!isStudentLogin);
     form.reset({ email: '', studentId: '', password: '' });
   };
 
@@ -84,36 +84,25 @@ export default function LoginPage() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-sm">
-        <CardHeader className="text-center">
+      <Card className="w-full max-w-sm relative">
+        <Button 
+            type="button" 
+            variant="link"
+            className="absolute top-2 right-2 text-xs text-muted-foreground h-auto p-1"
+            onClick={toggleLoginMode}
+        >
+            {isStudentLogin ? 'Admin Login' : 'Student Login'}
+        </Button>
+        <CardHeader className="text-center pt-10">
           <div className="mx-auto mb-4">
             <Logo className="h-8 w-auto text-primary"/>
           </div>
-          <CardTitle className="font-headline text-2xl">Welcome Back</CardTitle>
+          <CardTitle className="font-headline text-2xl">{isStudentLogin ? 'Student Login' : 'Admin Login'}</CardTitle>
           <CardDescription>Enter your credentials to access your account</CardDescription>
         </CardHeader>
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleLogin)}>
             <CardContent className="space-y-4">
-              <div className="flex space-x-2">
-                <Button 
-                  type="button" 
-                  variant={isStudentLogin ? 'default' : 'outline'} 
-                  className="w-full" 
-                  onClick={() => handleRoleChange(true)}
-                >
-                  Student
-                </Button>
-                <Button 
-                  type="button" 
-                  variant={!isStudentLogin ? 'default' : 'outline'} 
-                  className="w-full" 
-                  onClick={() => handleRoleChange(false)}
-                >
-                  Admin
-                </Button>
-              </div>
-
               <FormField
                 control={form.control}
                 name="email"
@@ -193,12 +182,14 @@ export default function LoginPage() {
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {isLoading ? 'Signing In...' : 'Sign In'}
               </Button>
-              <p className="text-sm text-muted-foreground">
-                Don't have an account?{' '}
-                <Link href="/signup" className="font-medium text-primary hover:underline">
-                  Sign up
-                </Link>
-              </p>
+              {isStudentLogin && (
+                <p className="text-sm text-muted-foreground">
+                  Don't have an account?{' '}
+                  <Link href="/signup" className="font-medium text-primary hover:underline">
+                    Sign up
+                  </Link>
+                </p>
+              )}
             </CardFooter>
           </form>
         </Form>
