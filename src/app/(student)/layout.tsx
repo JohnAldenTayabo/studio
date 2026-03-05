@@ -24,10 +24,13 @@ export default function StudentLayout({
     setIsClient(true);
     const role = localStorage.getItem('user_role');
     setUserRole(role);
+    if (pathname === '/help-center') {
+      return;
+    }
     if (role !== 'student' && role !== 'admin') { // admin can also view student pages
       router.replace('/login');
     }
-  }, [router]);
+  }, [router, pathname]);
 
   const handleLogout = () => {
     localStorage.removeItem('user_role');
