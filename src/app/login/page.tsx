@@ -182,9 +182,12 @@ export default function LoginPage() {
                     )}
                 />
                 
-                <div className="flex items-center justify-end text-sm">
+                <div className="flex items-center justify-between text-sm">
+                    <Link href="#" className="text-muted-foreground hover:underline">
+                        Help Center / Support
+                    </Link>
                     <Link href="#" className="font-medium text-primary hover:underline">
-                    Forgot Password?
+                        Forgot Password?
                     </Link>
                 </div>
 
