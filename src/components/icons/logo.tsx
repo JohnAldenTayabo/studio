@@ -10,8 +10,9 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
       {...props}
     >
       <text
-        x="0"
+        x="75"
         y="15"
+        textAnchor="middle"
         fontFamily="var(--font-headline), sans-serif"
         fontSize="14"
         fontWeight="bold"
