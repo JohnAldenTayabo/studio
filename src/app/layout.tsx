@@ -5,7 +5,7 @@ import { Toaster } from '@/components/ui/toaster';
 import { FirebaseClientProvider } from '@/firebase/client-provider';
 
 export const metadata: Metadata = {
-  title: 'Skolaris Gateway',
+  title: 'SysTem Prototype',
   description: 'Online appointment system for ICCT College.',
 };
 

@@ -13,7 +13,6 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/icons/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const signupSchema = z.object({
   name: z.string().min(1, { message: 'Full name is required.' }),
@@ -28,8 +27,6 @@ export default function SignupPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const backgroundUrl = PlaceHolderImages.find(img => img.id === 'login-background')?.imageUrl;
-
   const form = useForm<z.infer<typeof signupSchema>>({
     resolver: zodResolver(signupSchema),
     defaultValues: {
@@ -43,34 +40,31 @@ export default function SignupPage() {
   const handleSignup = (values: z.infer<typeof signupSchema>) => {
     setIsLoading(true);
 
-    // Simulate API call for registration
     setTimeout(() => {
       toast({
         title: 'Account Created!',
         description: 'You have successfully signed up. Redirecting to login...',
       });
-      // In a real app, you would handle the new user creation in your backend.
       router.push('/login');
       setIsLoading(false);
     }, 1500);
   };
 
-  return (
-     <div className="min-h-screen grid grid-cols-1 md:grid-cols-2">
-      {/* Left Panel */}
-      <div
-        className="hidden md:flex flex-col justify-between p-12 bg-cover bg-center text-white"
-        style={{ backgroundImage: `url(${backgroundUrl})` }}
-      >
-        <Logo className="h-8 w-auto" />
-        <div/>
-      </div>
+  const backgroundUrl = 'https://i.pinimg.com/564x/44/89/36/448936153676c82302c3b7ed6a125345.jpg';
 
-      {/* Right Panel */}
-      <div className="flex items-center justify-center p-8 bg-card">
-        <div className="w-full max-w-sm">
+  return (
+    <div
+      className="flex min-h-screen items-center justify-center p-4 bg-cover bg-center bg-blue-950/50 bg-blend-multiply"
+      style={{ backgroundImage: `url(${backgroundUrl})` }}
+    >
+      <div className="w-full max-w-md space-y-6">
+         <div className="text-center text-primary-foreground">
+          <Logo className="mx-auto h-8 w-auto fill-current" />
+        </div>
+
+        <div className="bg-card/60 backdrop-blur-lg border border-primary/20 rounded-xl p-8 shadow-2xl">
           <div className="text-left mb-6">
-            <h1 className="font-headline text-3xl font-bold">Create an Account</h1>
+            <h2 className="font-headline text-2xl font-bold">Create an Account</h2>
             <p className="text-muted-foreground">Enter your details to get started</p>
           </div>
           <Form {...form}>
@@ -95,7 +89,7 @@ export default function SignupPage() {
                   <FormItem>
                     <FormLabel>Student ID</FormLabel>
                     <FormControl>
-                      <Input placeholder="UA20237847" {...field} disabled={isLoading} />
+                      <Input placeholder="Ex. UA20237847" {...field} disabled={isLoading} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -124,6 +118,7 @@ export default function SignupPage() {
                       <div className="relative">
                         <Input
                           type={showPassword ? 'text' : 'password'}
+                          placeholder="Enter your password"
                           {...field}
                           disabled={isLoading}
                         />
@@ -135,7 +130,7 @@ export default function SignupPage() {
                           onClick={() => setShowPassword(!showPassword)}
                           disabled={isLoading}
                         >
-                          {showPassword ? <EyeOff /> : <Eye />}
+                          {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
                         </Button>
                       </div>
                     </FormControl>
