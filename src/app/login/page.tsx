@@ -3,32 +3,66 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import * as z from 'zod';
+
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/icons/logo';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, Loader2 } from 'lucide-react';
+
+const loginSchema = z.object({
+    email: z.string().email({ message: "Please enter a valid email." }),
+    studentId: z.string(), // Student ID is conditionally required
+    password: z.string().min(1, { message: "Password is required." }),
+  }).refine(
+    (data) => {
+      // If the email is not the admin's email, then studentId is required.
+      if (data.email.toLowerCase() !== 'bigdaddykenneth@gmail.com') {
+        return data.studentId.length > 0;
+      }
+      return true;
+    },
+    {
+      message: 'Student ID is required.',
+      path: ['studentId'], // specify the field that the error message is for
+    }
+  );
+
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   
-  // State management
-  const [email, setEmail] = useState('');
-  const [studentId, setStudentId] = useState('');
-  const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault();
+  const form = useForm<z.infer<typeof loginSchema>>({
+    resolver: zodResolver(loginSchema),
+    defaultValues: {
+      email: '',
+      studentId: '',
+      password: '',
+    },
+  });
+
+  const handleLogin = (values: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
+    const { email, studentId, password } = values;
 
     // Simulate API call
     setTimeout(() => {
-      // Hardcoded admin credentials as per request
       if (email.toLowerCase() === 'bigdaddykenneth@gmail.com' && password === 'Hamburger99') {
         toast({
           title: 'Login Successful',
@@ -36,7 +70,7 @@ export default function LoginPage() {
         });
         localStorage.setItem('user_role', 'admin');
         router.push('/admin/dashboard');
-      } else if (email && studentId && password) { // Mock student login
+      } else if (email && studentId && password) { // student login
         toast({
           title: 'Login Successful',
           description: "Welcome! Redirecting to your dashboard...",
@@ -44,10 +78,11 @@ export default function LoginPage() {
         localStorage.setItem('user_role', 'student');
         router.push('/dashboard');
       } else {
+        // This case should be less frequent now due to form validation
         toast({
           variant: 'destructive',
           title: 'Login Failed',
-          description: 'Invalid credentials. Please try again.',
+          description: 'Invalid credentials. Please check your details.',
         });
       }
       setIsLoading(false);
@@ -64,75 +99,95 @@ export default function LoginPage() {
           <CardTitle className="font-headline text-2xl">Welcome Back</CardTitle>
           <CardDescription>Enter your credentials to access your account</CardDescription>
         </CardHeader>
-        <form onSubmit={handleLogin}>
-          <CardContent className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">Email</Label>
-              <Input
-                id="email"
-                type="email"
-                placeholder="you@example.com"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                disabled={isLoading}
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(handleLogin)}>
+            <CardContent className="space-y-4">
+              <FormField
+                control={form.control}
+                name="email"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Email</FormLabel>
+                    <FormControl>
+                      <Input
+                        placeholder="you@example.com"
+                        {...field}
+                        disabled={isLoading}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
               />
-            </div>
             
-            <div className="space-y-2">
-              <Label htmlFor="student-id">Student ID</Label>
-              <div className="relative">
-                <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground text-sm">
-                  Ex.
-                </span>
-                <Input
-                  id="student-id"
-                  type="text"
-                  placeholder="UA20237847"
-                  required
-                  value={studentId}
-                  onChange={(e) => setStudentId(e.target.value)}
-                  disabled={isLoading}
-                  className="pl-10"
-                />
-              </div>
-            </div>
+              <FormField
+                control={form.control}
+                name="studentId"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Student ID</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground text-sm">
+                          Ex.
+                        </span>
+                        <Input
+                          placeholder="UA20237847"
+                          {...field}
+                          disabled={isLoading}
+                          className="pl-10"
+                        />
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
-            <div className="space-y-2">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  disabled={isLoading}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? <EyeOff /> : <Eye />}
-                </Button>
-              </div>
-            </div>
-          </CardContent>
-          <CardFooter className="flex-col gap-4">
-            <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? 'Signing In...' : 'Sign In'}
-            </Button>
-            <p className="text-sm text-muted-foreground">
-              Don't have an account?{' '}
-              <Link href="/signup" className="font-medium text-primary hover:underline">
-                Sign up
-              </Link>
-            </p>
-          </CardFooter>
-        </form>
+              <FormField
+                control={form.control}
+                name="password"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Password</FormLabel>
+                    <FormControl>
+                      <div className="relative">
+                        <Input
+                          type={showPassword ? 'text' : 'password'}
+                          {...field}
+                          disabled={isLoading}
+                        />
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground"
+                          onClick={() => setShowPassword(!showPassword)}
+                          disabled={isLoading}
+                        >
+                          {showPassword ? <EyeOff /> : <Eye />}
+                        </Button>
+                      </div>
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </CardContent>
+            <CardFooter className="flex-col gap-4">
+              <Button type="submit" className="w-full" disabled={isLoading}>
+                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                {isLoading ? 'Signing In...' : 'Sign In'}
+              </Button>
+              <p className="text-sm text-muted-foreground">
+                Don't have an account?{' '}
+                <Link href="/signup" className="font-medium text-primary hover:underline">
+                  Sign up
+                </Link>
+              </p>
+            </CardFooter>
+          </form>
+        </Form>
       </Card>
     </div>
   );
