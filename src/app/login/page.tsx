@@ -17,6 +17,7 @@ export default function LoginPage() {
   
   // State management
   const [email, setEmail] = useState('');
+  const [studentId, setStudentId] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -35,7 +36,7 @@ export default function LoginPage() {
         });
         localStorage.setItem('user_role', 'admin');
         router.push('/admin/dashboard');
-      } else if (email && password) { // Mock student login
+      } else if (email && studentId && password) { // Mock student login
         toast({
           title: 'Login Successful',
           description: "Welcome! Redirecting to your dashboard...",
@@ -46,7 +47,7 @@ export default function LoginPage() {
         toast({
           variant: 'destructive',
           title: 'Login Failed',
-          description: 'Invalid email or password. Please try again.',
+          description: 'Invalid credentials. Please try again.',
         });
       }
       setIsLoading(false);
@@ -78,6 +79,19 @@ export default function LoginPage() {
               />
             </div>
             
+            <div className="space-y-2">
+              <Label htmlFor="student-id">Student ID</Label>
+              <Input
+                id="student-id"
+                type="text"
+                placeholder="UA20237847"
+                required
+                value={studentId}
+                onChange={(e) => setStudentId(e.target.value)}
+                disabled={isLoading}
+              />
+            </div>
+
             <div className="space-y-2">
               <Label htmlFor="password">Password</Label>
               <div className="relative">

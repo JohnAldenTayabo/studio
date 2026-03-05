@@ -51,7 +51,7 @@ export default function SignupPage() {
             </div>
             <div className="space-y-2">
               <Label htmlFor="student-id">Student ID</Label>
-              <Input id="student-id" type="text" placeholder="UA2000123456" required disabled={isLoading} />
+              <Input id="student-id" type="text" placeholder="UA20237847" required disabled={isLoading} />
             </div>
             <div className="space-y-2">
               <Label htmlFor="email">Email</Label>
