@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/icons/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
+import { PlaceHolderImages } from '@/lib/placeholder-images';
 
 const loginSchema = z.object({
   studentNumber: z.string().optional(),
@@ -76,45 +77,69 @@ export default function LoginPage() {
     }, 1000);
   };
   
-  const backgroundUrl = 'https://i.pinimg.com/564x/44/89/36/448936153676c82302c3b7ed6a125345.jpg';
+  const backgroundUrl = PlaceHolderImages.find(p => p.id === 'login-background')?.imageUrl || '';
 
   return (
-    <div
-      className="flex min-h-screen items-center justify-center p-4 bg-cover bg-center bg-blue-950/50 bg-blend-multiply"
-      style={{ backgroundImage: `url(${backgroundUrl})` }}
-    >
-      <div className="w-full max-w-md space-y-6">
-        <div className="text-center text-primary-foreground">
-          <Logo className="mx-auto h-8 w-auto fill-current" />
-        </div>
-        
-        <div className="relative bg-card/60 backdrop-blur-lg border border-primary/20 rounded-xl p-8 shadow-2xl">
-          <Button 
-            variant="outline"
-            size="sm"
-            className="absolute top-4 right-4 h-8 text-xs bg-transparent border-primary/50 text-foreground hover:bg-primary/20"
-            onClick={() => {
-              setIsStudent(!isStudent);
-              form.reset();
-            }}
-          >
-            {isStudent ? 'Admin Login' : 'Student Login'}
-          </Button>
-        
-          <Form {...form}>
-            <form onSubmit={form.handleSubmit(handleLogin)} className="space-y-4">
-              <h2 className="text-xl font-semibold font-headline text-center">{isStudent ? 'Student Login' : 'Admin Login'}</h2>
+    <div className="w-full lg:grid lg:min-h-screen lg:grid-cols-2">
+      <div 
+        className="hidden bg-cover bg-center lg:block"
+        style={{ backgroundImage: `url(${backgroundUrl})` }}
+      />
+      <div className="flex items-center justify-center py-12">
+        <div className="mx-auto w-[380px] space-y-6">
+          <div className="space-y-2 text-center">
+            <Logo className="mx-auto h-8 w-auto text-primary" />
+            <h1 className="text-3xl font-bold font-headline">{isStudent ? 'Student Login' : 'Admin Login'}</h1>
+            <p className="text-muted-foreground">
+                Enter your credentials to access your account
+            </p>
+          </div>
+          
+          <div className="relative rounded-xl p-8 shadow-lg border bg-card">
+            <Button 
+                variant="outline"
+                size="sm"
+                className="absolute top-4 right-4 h-8 text-xs"
+                onClick={() => {
+                setIsStudent(!isStudent);
+                form.reset();
+                }}
+            >
+                {isStudent ? 'Admin Login' : 'Student Login'}
+            </Button>
+            
+            <Form {...form}>
+                <form onSubmit={form.handleSubmit(handleLogin)} className="space-y-4 pt-6">
 
-              {isStudent && (
-                 <FormField
+                {isStudent && (
+                    <FormField
+                        control={form.control}
+                        name="studentNumber"
+                        render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Student ID</FormLabel>
+                            <FormControl>
+                            <Input
+                                placeholder="Ex. UA20237847"
+                                {...field}
+                                disabled={isLoading}
+                            />
+                            </FormControl>
+                            <FormMessage />
+                        </FormItem>
+                        )}
+                    />
+                )}
+
+                <FormField
                     control={form.control}
-                    name="studentNumber"
+                    name="email"
                     render={({ field }) => (
                     <FormItem>
-                        <FormLabel>Student ID</FormLabel>
+                        <FormLabel>Email</FormLabel>
                         <FormControl>
                         <Input
-                            placeholder="Ex. UA20237847"
+                            placeholder="you@example.com"
                             {...field}
                             disabled={isLoading}
                         />
@@ -123,78 +148,60 @@ export default function LoginPage() {
                     </FormItem>
                     )}
                 />
-              )}
 
-              <FormField
-                control={form.control}
-                name="email"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Email</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="you@example.com"
-                        {...field}
-                        disabled={isLoading}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="password"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Password</FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <Input
-                          type={showPassword ? 'text' : 'password'}
-                          placeholder="Enter your password"
-                          {...field}
-                          disabled={isLoading}
-                        />
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground"
-                          onClick={() => setShowPassword(!showPassword)}
-                          disabled={isLoading}
-                        >
-                          {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                        </Button>
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              
-              <div className="flex items-center justify-end text-sm">
-                <Link href="#" className="font-medium text-primary hover:underline">
-                  Forgot Password?
-                </Link>
-              </div>
-
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                {isLoading ? 'Signing In...' : 'Sign In'}
-              </Button>
-
-              {isStudent && (
-                 <p className="mt-6 text-center text-sm text-muted-foreground">
-                    Don't have an account?{' '}
-                    <Link href="/signup" className="font-medium text-primary hover:underline">
-                        Sign up
+                <FormField
+                    control={form.control}
+                    name="password"
+                    render={({ field }) => (
+                    <FormItem>
+                        <FormLabel>Password</FormLabel>
+                        <FormControl>
+                        <div className="relative">
+                            <Input
+                            type={showPassword ? 'text' : 'password'}
+                            placeholder="Enter your password"
+                            {...field}
+                            disabled={isLoading}
+                            />
+                            <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            className="absolute right-1 top-1/2 h-7 w-7 -translate-y-1/2 text-muted-foreground"
+                            onClick={() => setShowPassword(!showPassword)}
+                            disabled={isLoading}
+                            >
+                            {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
+                            </Button>
+                        </div>
+                        </FormControl>
+                        <FormMessage />
+                    </FormItem>
+                    )}
+                />
+                
+                <div className="flex items-center justify-end text-sm">
+                    <Link href="#" className="font-medium text-primary hover:underline">
+                    Forgot Password?
                     </Link>
-                </p>
-              )}
-            </form>
-          </Form>
+                </div>
+
+                <Button type="submit" className="w-full" disabled={isLoading}>
+                    {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    {isLoading ? 'Signing In...' : 'Sign In'}
+                </Button>
+
+                {isStudent && (
+                    <p className="mt-6 text-center text-sm text-muted-foreground">
+                        Don't have an account?{' '}
+                        <Link href="/signup" className="font-medium text-primary hover:underline">
+                            Sign up
+                        </Link>
+                    </p>
+                )}
+                </form>
+            </Form>
+          </div>
         </div>
       </div>
     </div>
