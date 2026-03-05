@@ -8,14 +8,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 
 import { Button } from '@/components/ui/button';
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { useToast } from '@/hooks/use-toast';
@@ -64,23 +56,25 @@ export default function SignupPage() {
   };
 
   return (
-    <div 
-      className="flex min-h-screen items-center justify-center p-4 bg-cover bg-center"
-      style={{
-        backgroundImage: `url(${backgroundUrl})`,
-      }}
-    >
-      <Card className="w-full max-w-sm bg-card/80 backdrop-blur-sm border-2 border-primary/30">
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-4">
-             <Logo className="h-8 w-auto text-primary"/>
+     <div className="min-h-screen grid grid-cols-1 md:grid-cols-2">
+      {/* Left Panel */}
+      <div
+        className="hidden md:flex flex-col justify-between p-12 bg-cover bg-center text-white"
+        style={{ backgroundImage: `url(${backgroundUrl})` }}
+      >
+        <Logo className="h-8 w-auto" />
+        <div/>
+      </div>
+
+      {/* Right Panel */}
+      <div className="flex items-center justify-center p-8 bg-card">
+        <div className="w-full max-w-sm">
+          <div className="text-left mb-6">
+            <h1 className="font-headline text-3xl font-bold">Create an Account</h1>
+            <p className="text-muted-foreground">Enter your details to get started</p>
           </div>
-          <CardTitle className="font-headline text-2xl">Create an Account</CardTitle>
-          <CardDescription>Enter your details to get started</CardDescription>
-        </CardHeader>
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(handleSignup)}>
-            <CardContent className="space-y-4">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(handleSignup)} className="space-y-4">
               <FormField
                 control={form.control}
                 name="name"
@@ -101,12 +95,7 @@ export default function SignupPage() {
                   <FormItem>
                     <FormLabel>Student ID</FormLabel>
                     <FormControl>
-                      <div className="relative">
-                        <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground text-sm">
-                          Ex.
-                        </span>
-                        <Input placeholder="UA20237847" {...field} disabled={isLoading} className="pl-10" />
-                      </div>
+                      <Input placeholder="UA20237847" {...field} disabled={isLoading} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -154,22 +143,20 @@ export default function SignupPage() {
                   </FormItem>
                 )}
               />
-            </CardContent>
-            <CardFooter className="flex-col gap-4">
               <Button type="submit" className="w-full" disabled={isLoading}>
                 {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {isLoading ? 'Creating Account...' : 'Sign Up'}
               </Button>
-              <p className="text-sm text-muted-foreground">
-                Already have an account?{' '}
-                <Link href="/login" className="font-medium text-primary hover:underline">
-                  Sign in
-                </Link>
-              </p>
-            </CardFooter>
-          </form>
-        </Form>
-      </Card>
+            </form>
+          </Form>
+          <p className="mt-6 text-center text-sm text-muted-foreground">
+            Already have an account?{' '}
+            <Link href="/login" className="font-medium text-primary hover:underline">
+              Sign in
+            </Link>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

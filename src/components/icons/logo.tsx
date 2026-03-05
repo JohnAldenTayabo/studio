@@ -10,16 +10,15 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
       {...props}
     >
       <text
-        x="75"
+        x="0"
         y="15"
-        textAnchor="middle"
         fontFamily="var(--font-headline), sans-serif"
         fontSize="14"
         fontWeight="bold"
         fill="currentColor"
         className="font-headline"
       >
-        SysTem Prototype
+        ICCT COLLEGES
       </text>
     </svg>
   );
