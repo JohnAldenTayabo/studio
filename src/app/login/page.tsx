@@ -53,28 +53,29 @@ export default function LoginPage() {
   const handleLogin = (values: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
     setTimeout(() => {
-      if (!isStudent && values.email === 'admin@example.com' && values.password === 'password') {
-        toast({
-          title: 'Login Successful',
-          description: 'Welcome back, Admin! Redirecting to dashboard...',
-        });
-        localStorage.setItem('user_role', 'admin');
-        router.push('/admin/dashboard');
-      } else if (isStudent) {
-        toast({
-          title: 'Login Successful',
-          description: 'Welcome! Redirecting to your dashboard...',
-        });
-        localStorage.setItem('user_role', 'student');
-        router.push('/dashboard');
-      } else {
-        toast({
-          variant: 'destructive',
-          title: 'Login Failed',
-          description: 'Invalid credentials. Please try again.',
-        });
-      }
-      setIsLoading(false);
+        let role = '';
+        if (!isStudent && values.email === 'admin@example.com' && values.password === 'password') {
+            role = 'admin';
+        } else if (isStudent) {
+            role = 'student';
+        }
+
+        if (role) {
+            toast({
+              title: 'Login Successful',
+              description: 'Please verify your email to continue.',
+            });
+            localStorage.setItem('user_role_pre_verify', role);
+            localStorage.setItem('user_email_pre_verify', values.email); // Store email to show on verify page
+            router.push('/verify-email');
+        } else {
+            toast({
+              variant: 'destructive',
+              title: 'Login Failed',
+              description: 'Invalid credentials. Please try again.',
+            });
+        }
+        setIsLoading(false);
     }, 1000);
   };
   
