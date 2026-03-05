@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { sendPasswordResetEmail } from 'firebase/auth';
+import { sendPasswordResetEmail, fetchSignInMethodsForEmail } from 'firebase/auth';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,19 +37,34 @@ export default function ForgotPasswordPage() {
   const handlePasswordReset = async (values: z.infer<typeof forgotPasswordSchema>) => {
     setIsLoading(true);
     try {
+      const methods = await fetchSignInMethodsForEmail(auth, values.email);
+
+      if (methods.length === 0) {
+        toast({
+          variant: "destructive",
+          title: "Email Not Found",
+          description: "This Email Isnt Amongst Our Database. Make Sure You Use The Email On Your Student Account",
+        });
+        setIsLoading(false);
+        return;
+      }
+
       await sendPasswordResetEmail(auth, values.email);
-      // For security, we show a generic success message regardless of whether the user was found.
-      // This prevents email enumeration.
-    } catch (error: any) {
-      // We can log the error for debugging, but we don't want to expose it to the user.
-      console.error("Password reset error:", error);
-    } finally {
-      setIsLoading(false);
-      setEmailSent(true); // Always act as if it was sent
+      setEmailSent(true);
       toast({
         title: 'Check your email',
-        description: 'If an account exists for that email, we have sent instructions to reset your password.',
+        description: 'We have sent instructions to reset your password.',
       });
+
+    } catch (error: any) {
+      console.error("Password reset error:", error);
+       toast({
+        variant: "destructive",
+        title: "Error",
+        description: "An unexpected error occurred. Please try again.",
+      });
+    } finally {
+      setIsLoading(false);
     }
   };
   
