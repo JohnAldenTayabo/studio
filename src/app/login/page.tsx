@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useForm } from 'react-hook-form';
@@ -22,31 +22,21 @@ import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/icons/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 
-const loginSchema = z.object({
-    email: z.string().email({ message: "Please enter a valid email." }),
-    studentId: z.string(), // Student ID is conditionally required
-    password: z.string().min(1, { message: "Password is required." }),
-  }).refine(
-    (data) => {
-      // If the email is not the admin's email, then studentId is required.
-      if (data.email.toLowerCase() !== 'bigdaddykenneth@gmail.com') {
-        return data.studentId.length > 0;
-      }
-      return true;
-    },
-    {
-      message: 'Student ID is required.',
-      path: ['studentId'], // specify the field that the error message is for
-    }
-  );
-
-
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
   
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [isStudentLogin, setIsStudentLogin] = useState(true);
+
+  const loginSchema = useMemo(() => z.object({
+    email: z.string().email({ message: "Please enter a valid email." }),
+    studentId: isStudentLogin 
+      ? z.string().min(1, { message: "Student ID is required." }) 
+      : z.string().optional(),
+    password: z.string().min(1, { message: "Password is required." }),
+  }), [isStudentLogin]);
 
   const form = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
@@ -57,20 +47,24 @@ export default function LoginPage() {
     },
   });
 
+  const handleRoleChange = (isStudent: boolean) => {
+    setIsStudentLogin(isStudent);
+    form.reset({ email: '', studentId: '', password: '' });
+  };
+
   const handleLogin = (values: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
     const { email, studentId, password } = values;
 
-    // Simulate API call
     setTimeout(() => {
-      if (email.toLowerCase() === 'bigdaddykenneth@gmail.com' && password === 'Hamburger99') {
+      if (!isStudentLogin && email.toLowerCase() === 'bigdaddykenneth@gmail.com' && password === 'Hamburger99') {
         toast({
           title: 'Login Successful',
           description: "Welcome back, Admin! Redirecting to dashboard...",
         });
         localStorage.setItem('user_role', 'admin');
         router.push('/admin/dashboard');
-      } else if (email && studentId && password) { // student login
+      } else if (isStudentLogin && email && studentId && password) {
         toast({
           title: 'Login Successful',
           description: "Welcome! Redirecting to your dashboard...",
@@ -78,7 +72,6 @@ export default function LoginPage() {
         localStorage.setItem('user_role', 'student');
         router.push('/dashboard');
       } else {
-        // This case should be less frequent now due to form validation
         toast({
           variant: 'destructive',
           title: 'Login Failed',
@@ -102,6 +95,25 @@ export default function LoginPage() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(handleLogin)}>
             <CardContent className="space-y-4">
+              <div className="flex space-x-2">
+                <Button 
+                  type="button" 
+                  variant={isStudentLogin ? 'default' : 'outline'} 
+                  className="w-full" 
+                  onClick={() => handleRoleChange(true)}
+                >
+                  Student
+                </Button>
+                <Button 
+                  type="button" 
+                  variant={!isStudentLogin ? 'default' : 'outline'} 
+                  className="w-full" 
+                  onClick={() => handleRoleChange(false)}
+                >
+                  Admin
+                </Button>
+              </div>
+
               <FormField
                 control={form.control}
                 name="email"
@@ -120,29 +132,31 @@ export default function LoginPage() {
                 )}
               />
             
-              <FormField
-                control={form.control}
-                name="studentId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Student ID</FormLabel>
-                    <FormControl>
-                      <div className="relative">
-                        <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground text-sm">
-                          Ex.
-                        </span>
-                        <Input
-                          placeholder="UA20237847"
-                          {...field}
-                          disabled={isLoading}
-                          className="pl-10"
-                        />
-                      </div>
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              {isStudentLogin && (
+                <FormField
+                  control={form.control}
+                  name="studentId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Student ID</FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <span className="absolute inset-y-0 left-0 flex items-center pl-3 text-muted-foreground text-sm">
+                            Ex.
+                          </span>
+                          <Input
+                            placeholder="UA20237847"
+                            {...field}
+                            disabled={isLoading}
+                            className="pl-10"
+                          />
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
 
               <FormField
                 control={form.control}
