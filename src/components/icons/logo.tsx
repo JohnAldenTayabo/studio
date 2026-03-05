@@ -4,8 +4,8 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 150 20"
-      width="150"
+      viewBox="0 0 200 20"
+      width="200"
       height="20"
       {...props}
     >
@@ -19,7 +19,7 @@ export function Logo(props: SVGProps<SVGSVGElement>) {
         fill="currentColor"
         className="font-headline"
       >
-        SysTem Prototype
+        Schedule System Prototype
       </text>
     </svg>
   );

@@ -49,7 +49,7 @@ export default function StudentLayout({
                 className="flex items-center gap-2 text-lg font-semibold md:text-base"
               >
                 <Logo className="h-6 w-auto text-primary" />
-                <span className="sr-only">ICCT</span>
+                <span className="sr-only">Schedule System Prototype</span>
               </Link>
               <Link
                 href="/dashboard"
@@ -122,7 +122,7 @@ export default function StudentLayout({
                 className="flex items-center gap-2 text-lg font-semibold md:text-base"
               >
                 <Logo className="h-6 w-auto text-primary" />
-                <span className="sr-only">SysTem Prototype</span>
+                <span className="sr-only">Schedule System Prototype</span>
               </Link>
             </nav>
             <div className="flex items-center gap-2">
