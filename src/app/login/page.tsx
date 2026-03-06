@@ -54,9 +54,14 @@ export default function LoginPage() {
     setIsLoading(true);
     setTimeout(() => {
         let role = '';
-        if (!isStudent && values.email === 'admin@example.com' && values.password === 'password') {
+        // Using placeholder credentials for demo
+        const ADMIN_EMAIL = "admin@icct.edu.ph";
+        const ADMIN_PASSWORD = "password";
+
+        if (!isStudent && values.email === ADMIN_EMAIL && values.password === ADMIN_PASSWORD) {
             role = 'admin';
         } else if (isStudent) {
+            // For the prototype, any student login is accepted
             role = 'student';
         }
 
@@ -72,7 +77,7 @@ export default function LoginPage() {
             toast({
               variant: 'destructive',
               title: 'Login Failed',
-              description: 'Invalid credentials. Please try again.',
+              description: 'Invalid credentials. Please check your details and try again.',
             });
         }
         setIsLoading(false);
@@ -143,7 +148,7 @@ export default function LoginPage() {
                         <FormLabel>Email</FormLabel>
                         <FormControl>
                         <Input
-                            placeholder="you@example.com"
+                            placeholder={isStudent ? "you@example.com" : "admin@icct.edu.ph"}
                             {...field}
                             disabled={isLoading}
                         />

@@ -7,7 +7,7 @@
 - Search & Filtering: Admin can search and filter appointments by student, service, and date.
 - Notifications/Reminders: Automated email/SMS notifications and reminders for upcoming appointments.
 - Reporting and Export: Generate reports on appointment metrics and export data for analysis.
-- User Authentication: Secure login/signup functionality for both students and administrators. Admin login: BigDaddykenneth@gmail.com / Hamburger99
+- User Authentication: Secure login/signup functionality for both students and administrators. Admin login: BigDaddyKenneth@gmail.com/Hamburger99
 - AI-Powered Automated assistant: An LLM-based tool, with the ability to send personalized, scheduled email reminders and follow-ups based on booking status.
 
 ## Style Guidelines:
