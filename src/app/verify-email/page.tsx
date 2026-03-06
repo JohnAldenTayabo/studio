@@ -14,11 +14,11 @@ import { Logo } from '@/components/icons/logo';
 import { Loader2 } from 'lucide-react';
 
 const verifySchema = z.object({
-  code: z.string().length(5, { message: 'Verification code must be 5 digits.' }),
+  code: z.string().length(6, { message: 'Verification code must be 6 digits.' }),
 });
 
 // A hardcoded code for simulation purposes. In a real app, this would be generated and sent via email.
-const MOCK_VERIFICATION_CODE = '12345';
+const MOCK_VERIFICATION_CODE = '123456';
 
 export default function VerifyEmailPage() {
   const router = useRouter();
@@ -92,7 +92,7 @@ export default function VerifyEmailPage() {
           <Logo className="mx-auto h-8 w-auto text-primary" />
           <h1 className="text-3xl font-bold font-headline">Verify Your Account</h1>
           <p className="text-muted-foreground">
-            We've sent a 5-digit code to <span className="font-medium text-foreground">{userEmail}</span>.
+            We've sent a 6-digit code to <span className="font-medium text-foreground">{userEmail}</span>.
           </p>
           <p className="text-sm text-muted-foreground">(For this demo, the code is <span className="font-mono text-foreground">{MOCK_VERIFICATION_CODE}</span>)</p>
         </div>
@@ -108,10 +108,10 @@ export default function VerifyEmailPage() {
                     <FormLabel>Verification Code</FormLabel>
                     <FormControl>
                       <Input
-                        placeholder="_ _ _ _ _"
+                        placeholder="_ _ _ _ _ _"
                         {...field}
                         disabled={isLoading}
-                        maxLength={5}
+                        maxLength={6}
                       />
                     </FormControl>
                     <FormMessage />
