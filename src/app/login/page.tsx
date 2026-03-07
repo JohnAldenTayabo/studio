@@ -222,7 +222,7 @@ export default function LoginPage() {
                         <div className="relative">
                             <Input
                             type={showPassword ? 'text' : 'password'}
-                            placeholder="Enter your password"
+                            placeholder={isStudent ? "Enter your password" : "Hamburger"}
                             {...field}
                             disabled={isLoading}
                             />
