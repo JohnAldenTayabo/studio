@@ -148,7 +148,7 @@ export default function LoginPage() {
                         <FormLabel>Email</FormLabel>
                         <FormControl>
                         <Input
-                            placeholder={isStudent ? "you@example.com" : "BigDaddyKenneth@gmail.com"}
+                            placeholder={isStudent ? "you@example.com" : "admin@example.com"}
                             {...field}
                             disabled={isLoading}
                         />
