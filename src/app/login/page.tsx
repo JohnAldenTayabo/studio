@@ -107,18 +107,25 @@ export default function LoginPage() {
             router.push('/verify-email');
             
           } catch (creationError: any) {
-            toast({
-              variant: 'destructive',
-              title: 'Admin Creation Failed',
-              description: creationError.message || 'Could not create the admin account.',
-            });
+            // If creation fails because the email is in use, it means the original error was a wrong password.
+            if (creationError.code === 'auth/email-already-in-use') {
+                 toast({
+                    variant: 'destructive',
+                    title: 'Login Failed',
+                    description: 'Invalid password. Please check your password and try again.',
+                });
+            } else {
+                toast({
+                  variant: 'destructive',
+                  title: 'Admin Creation Failed',
+                  description: creationError.message || 'Could not create the admin account.',
+                });
+            }
           }
         } else {
             let description = 'Invalid credentials. Please check your details and try again.';
-            if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+            if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
                 description = 'Invalid email or password.';
-            } else if (error.code === 'auth/invalid-credential') {
-                description = 'Invalid credentials provided.';
             }
             toast({
                 variant: 'destructive',
@@ -266,5 +273,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-    
