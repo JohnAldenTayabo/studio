@@ -7,8 +7,8 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
+import { signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -57,20 +57,14 @@ export default function LoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
-      const userDocRef = doc(firestore, 'users', user.uid);
-      const userDoc = await getDoc(userDocRef);
-      
-      let role = 'student'; // Default role
-      if (userDoc.exists()) {
-          const userData = userDoc.data();
-          role = userData.role || 'student';
-      } else if (values.email.toLowerCase() === 'bigdaddykenneth@gmail.com') {
-          // Fallback for pre-seeded admin
-          const adminDocRef = doc(firestore, 'roles_admin', user.uid);
-          const adminDoc = await getDoc(adminDocRef);
-          if(adminDoc.exists()) {
-            role = 'admin';
-          }
+      const adminRoleDoc = await getDoc(doc(firestore, 'roles_admin', user.uid));
+      const userDoc = await getDoc(doc(firestore, 'users', user.uid));
+
+      let role = 'student';
+      if (adminRoleDoc.exists()) {
+        role = 'admin';
+      } else if (userDoc.exists()) {
+        role = userDoc.data()?.role || 'student';
       }
 
       toast({
@@ -82,17 +76,56 @@ export default function LoginPage() {
       router.push('/verify-email');
 
     } catch (error: any) {
-        let description = 'Invalid credentials. Please check your details and try again.';
-        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
-            description = 'Invalid email or password.';
-        } else if (error.code === 'auth/invalid-credential') {
-             description = 'Invalid credentials provided.';
+        if (error.code === 'auth/user-not-found' && !isStudent) {
+          // Admin user not found, create it for the prototype
+          try {
+            const adminCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+            const adminUser = adminCredential.user;
+
+            // Create user profile document
+            await setDoc(doc(firestore, 'users', adminUser.uid), {
+              id: adminUser.uid,
+              name: values.email.split('@')[0],
+              email: values.email,
+              role: 'admin',
+              createdAt: serverTimestamp(),
+              updatedAt: serverTimestamp(),
+            });
+
+            // Create role document for security rules
+            await setDoc(doc(firestore, 'roles_admin', adminUser.uid), {
+                id: adminUser.uid,
+                email: values.email,
+            });
+            
+            toast({
+              title: 'Admin Account Created',
+              description: 'Your admin account has been created. Please verify your email to continue.',
+            });
+            localStorage.setItem('user_role_pre_verify', 'admin');
+            localStorage.setItem('user_email_pre_verify', values.email);
+            router.push('/verify-email');
+            
+          } catch (creationError: any) {
+            toast({
+              variant: 'destructive',
+              title: 'Admin Creation Failed',
+              description: creationError.message || 'Could not create the admin account.',
+            });
+          }
+        } else {
+            let description = 'Invalid credentials. Please check your details and try again.';
+            if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+                description = 'Invalid email or password.';
+            } else if (error.code === 'auth/invalid-credential') {
+                description = 'Invalid credentials provided.';
+            }
+            toast({
+                variant: 'destructive',
+                title: 'Login Failed',
+                description: description,
+            });
         }
-        toast({
-            variant: 'destructive',
-            title: 'Login Failed',
-            description: description,
-        });
     } finally {
         setIsLoading(false);
     }
@@ -233,5 +266,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
-    

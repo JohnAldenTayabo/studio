@@ -1,3 +1,6 @@
+'use client';
+
+import { useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -20,10 +23,12 @@ import {
   CalendarClock,
   Users,
 } from 'lucide-react';
-import { appointments } from '@/lib/data';
 import type { Appointment } from '@/lib/data';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { useCollection, useFirestore } from '@/firebase';
+import { collection } from 'firebase/firestore';
+import { Skeleton } from '@/components/ui/skeleton';
 
 const statusColors: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
     Confirmed: 'default',
@@ -33,12 +38,32 @@ const statusColors: { [key: string]: 'default' | 'secondary' | 'destructive' | '
   };
 
 export default function DashboardPage() {
-  const upcomingAppointments = appointments
-    .filter((a) => new Date(a.date) >= new Date() && a.status !== 'Cancelled' && a.status !== 'Completed')
-    .slice(0, 5);
+  const firestore = useFirestore();
+  const appointmentsCollection = useMemo(() => collection(firestore, 'appointments'), [firestore]);
+  const { data: appointments, isLoading } = useCollection<Appointment>(appointmentsCollection);
+
+  const upcomingAppointments = useMemo(() => {
+    return (appointments || [])
+      .filter((a) => new Date(a.appointmentDateTime) >= new Date() && a.status !== 'Cancelled' && a.status !== 'Completed')
+      .sort((a, b) => new Date(a.appointmentDateTime).getTime() - new Date(b.appointmentDateTime).getTime())
+      .slice(0, 5);
+  }, [appointments]);
   
-  const totalAppointments = appointments.length;
-  const pendingAppointments = appointments.filter(a => a.status === 'Pending').length;
+  const totalAppointments = appointments?.length || 0;
+  const pendingAppointments = appointments?.filter(a => a.status === 'Pending').length || 0;
+  const completedThisMonth = useMemo(() => {
+    const startOfMonth = new Date();
+    startOfMonth.setDate(1);
+    startOfMonth.setHours(0, 0, 0, 0);
+    return (appointments || []).filter(a => a.status === 'Completed' && new Date(a.appointmentDateTime) >= startOfMonth).length;
+  }, [appointments]);
+
+  const uniqueStudents = useMemo(() => {
+    if (!appointments) return 0;
+    const studentIds = new Set(appointments.map(a => a.studentId));
+    return studentIds.size;
+  }, [appointments]);
+
 
   return (
     <div className="space-y-6">
@@ -51,7 +76,7 @@ export default function DashboardPage() {
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{totalAppointments}</div>
+            {isLoading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">{totalAppointments}</div>}
             <p className="text-xs text-muted-foreground">in the system</p>
           </CardContent>
         </Card>
@@ -63,7 +88,7 @@ export default function DashboardPage() {
             <CalendarClock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+{pendingAppointments}</div>
+            {isLoading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">+{pendingAppointments}</div>}
             <p className="text-xs text-muted-foreground">awaiting confirmation</p>
           </CardContent>
         </Card>
@@ -75,7 +100,7 @@ export default function DashboardPage() {
             <CalendarCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+12</div>
+             {isLoading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">+{completedThisMonth}</div>}
             <p className="text-xs text-muted-foreground">
               since the start of the month
             </p>
@@ -87,7 +112,7 @@ export default function DashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+53</div>
+            {isLoading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">+{uniqueStudents}</div>}
             <p className="text-xs text-muted-foreground">
               have booked appointments
             </p>
@@ -117,47 +142,54 @@ export default function DashboardPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {upcomingAppointments.map((appointment: Appointment) => (
-                <TableRow key={appointment.id}>
-                  <TableCell>
-                    <div className="flex items-center gap-3">
-                      <Avatar className="h-8 w-8">
-                        <AvatarImage
-                          data-ai-hint="person portrait"
-                          src={`https://picsum.photos/seed/${appointment.student.avatar}/40/40`}
-                          alt={appointment.student.name}
-                        />
-                        <AvatarFallback>
-                          {appointment.student.name.charAt(0)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <div className="font-medium">
-                          {appointment.student.name}
-                        </div>
-                        <div className="text-sm text-muted-foreground">
-                          {appointment.student.email}
+              {isLoading ? (
+                Array.from({ length: 3 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell colSpan={4}><Skeleton className="h-8 w-full" /></TableCell>
+                  </TableRow>
+                ))
+              ) : upcomingAppointments.length > 0 ? (
+                upcomingAppointments.map((appointment: Appointment) => (
+                  <TableRow key={appointment.id}>
+                    <TableCell>
+                      <div className="flex items-center gap-3">
+                        <Avatar className="h-8 w-8">
+                          <AvatarImage
+                            data-ai-hint="person portrait"
+                            src={`https://picsum.photos/seed/${appointment.studentId}/40/40`}
+                            alt={appointment.studentName}
+                          />
+                          <AvatarFallback>
+                            {appointment.studentName.charAt(0)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <div className="font-medium">
+                            {appointment.studentName}
+                          </div>
+                          <div className="text-sm text-muted-foreground">
+                            {appointment.studentEmail}
+                          </div>
                         </div>
                       </div>
-                    </div>
-                  </TableCell>
-                  <TableCell>{appointment.service}</TableCell>
-                  <TableCell>
-                    {new Date(appointment.date).toLocaleDateString('en-US', {
-                      month: 'long',
-                      day: 'numeric',
-                      year: 'numeric',
-                    })}{' '}
-                    at {appointment.time}
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={statusColors[appointment.status]}>
-                      {appointment.status}
-                    </Badge>
-                  </TableCell>
-                </TableRow>
-              ))}
-               {upcomingAppointments.length === 0 && (
+                    </TableCell>
+                    <TableCell>{appointment.serviceName}</TableCell>
+                    <TableCell>
+                      {new Date(appointment.appointmentDateTime).toLocaleDateString('en-US', {
+                        month: 'long',
+                        day: 'numeric',
+                        year: 'numeric',
+                      })}{' '}
+                      at {new Date(appointment.appointmentDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant={statusColors[appointment.status]}>
+                        {appointment.status}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
                 <TableRow>
                   <TableCell colSpan={4} className="h-24 text-center">
                     No upcoming appointments.
