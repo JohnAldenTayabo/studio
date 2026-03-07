@@ -172,7 +172,7 @@ export default function LoginPage() {
                         <FormLabel>Email</FormLabel>
                         <FormControl>
                         <Input
-                            placeholder={isStudent ? "you@example.com" : "BigDaddyKenneth@gmail.com"}
+                            placeholder={isStudent ? "you@example.com" : ""}
                             {...field}
                             disabled={isLoading}
                         />
@@ -192,7 +192,7 @@ export default function LoginPage() {
                         <div className="relative">
                             <Input
                             type={showPassword ? 'text' : 'password'}
-                            placeholder={isStudent ? "Enter your password" : "Hamburger"}
+                            placeholder={isStudent ? "Enter your password" : ""}
                             {...field}
                             disabled={isLoading}
                             />
