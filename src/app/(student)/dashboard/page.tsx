@@ -7,7 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge"
 import type { Appointment } from "@/lib/data"
 import { CalendarPlus, Clock, FileText, CheckCircle } from "lucide-react"
-import { useUser, useFirestore, useCollection } from '@/firebase';
+import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
 import { collection, query, where } from 'firebase/firestore';
 
 const statusColors: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
@@ -27,7 +27,7 @@ export default function StudentDashboard() {
   const { user } = useUser();
   const firestore = useFirestore();
 
-  const appointmentsQuery = useMemo(() => {
+  const appointmentsQuery = useMemoFirebase(() => {
     if (!user) return null;
     return query(collection(firestore, 'appointments'), where('studentId', '==', user.uid));
   }, [user, firestore]);
@@ -126,5 +126,3 @@ export default function StudentDashboard() {
     </div>
   );
 }
-
-    

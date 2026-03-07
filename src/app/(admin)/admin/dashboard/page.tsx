@@ -26,7 +26,7 @@ import {
 import type { Appointment } from '@/lib/data';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { useCollection, useFirestore } from '@/firebase';
+import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
 import { collection } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -39,7 +39,7 @@ const statusColors: { [key: string]: 'default' | 'secondary' | 'destructive' | '
 
 export default function DashboardPage() {
   const firestore = useFirestore();
-  const appointmentsCollection = useMemo(() => collection(firestore, 'appointments'), [firestore]);
+  const appointmentsCollection = useMemoFirebase(() => collection(firestore, 'appointments'), [firestore]);
   const { data: appointments, isLoading } = useCollection<Appointment>(appointmentsCollection);
 
   const upcomingAppointments = useMemo(() => {

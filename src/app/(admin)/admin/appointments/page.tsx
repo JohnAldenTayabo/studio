@@ -2,12 +2,12 @@
 
 import { DataTable } from "./data-table"
 import { columns } from "./columns"
-import { useCollection, useFirestore } from "@/firebase";
+import { useCollection, useFirestore, useMemoFirebase } from "@/firebase";
 import { collection } from "firebase/firestore";
 
 export default function AppointmentsPage() {
   const firestore = useFirestore();
-  const appointmentsCollection = collection(firestore, 'appointments');
+  const appointmentsCollection = useMemoFirebase(() => collection(firestore, 'appointments'), [firestore]);
   const { data: appointments, isLoading, error } = useCollection(appointmentsCollection);
 
   if (error) {
@@ -20,5 +20,3 @@ export default function AppointmentsPage() {
     </div>
   )
 }
-
-    
