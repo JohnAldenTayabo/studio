@@ -26,9 +26,8 @@ import {
 import type { Appointment } from '@/lib/data';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { useCollection, useFirestore, useMemoFirebase } from '@/firebase';
-import { collection } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
+import { mockAppointments } from '@/lib/mock-data';
 
 const statusColors: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
     Confirmed: 'default',
@@ -38,9 +37,9 @@ const statusColors: { [key: string]: 'default' | 'secondary' | 'destructive' | '
   };
 
 export default function DashboardPage() {
-  const firestore = useFirestore();
-  const appointmentsCollection = useMemoFirebase(() => collection(firestore, 'appointments'), [firestore]);
-  const { data: appointments, isLoading } = useCollection<Appointment>(appointmentsCollection);
+  // Using mock data instead of fetching from Firebase
+  const appointments = mockAppointments;
+  const isLoading = false; // Data is available immediately
 
   const upcomingAppointments = useMemo(() => {
     return (appointments || [])

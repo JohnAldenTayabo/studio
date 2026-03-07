@@ -7,8 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Badge } from "@/components/ui/badge"
 import type { Appointment } from "@/lib/data"
 import { CalendarPlus, Clock, FileText, CheckCircle } from "lucide-react"
-import { useUser, useFirestore, useCollection, useMemoFirebase } from '@/firebase';
-import { collection, query, where } from 'firebase/firestore';
+import { mockAppointments } from '@/lib/mock-data';
 
 const statusColors: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
   Confirmed: 'default',
@@ -24,15 +23,10 @@ const serviceIcons: { [key: string]: React.ReactNode } = {
 
 export default function StudentDashboard() {
   const [userRole, setUserRole] = useState<string | null>(null);
-  const { user } = useUser();
-  const firestore = useFirestore();
-
-  const appointmentsQuery = useMemoFirebase(() => {
-    if (!user) return null;
-    return query(collection(firestore, 'appointments'), where('studentId', '==', user.uid));
-  }, [user, firestore]);
-
-  const { data: studentAppointments, isLoading } = useCollection<Appointment>(appointmentsQuery);
+  
+  // Using mock data instead of fetching from Firebase
+  const studentAppointments = mockAppointments; 
+  const isLoading = false;
 
   useEffect(() => {
     // This code runs only on the client

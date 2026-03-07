@@ -7,8 +7,6 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
-import { signInWithEmailAndPassword } from 'firebase/auth';
-import { doc, getDoc } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,7 +15,6 @@ import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/icons/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
-import { useAuth, useFirestore } from '@/firebase';
 
 const loginSchema = z.object({
   studentNumber: z.string().optional(),
@@ -28,8 +25,6 @@ const loginSchema = z.object({
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
-  const auth = useAuth();
-  const firestore = useFirestore();
 
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -44,53 +39,44 @@ export default function LoginPage() {
     },
   });
 
-  const handleLogin = async (values: z.infer<typeof loginSchema>) => {
+  const handleLogin = (values: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
 
-    if (isStudent && (!values.studentNumber || values.studentNumber.trim() === '')) {
-      form.setError('studentNumber', { type: 'manual', message: 'Student ID is required.' });
-      setIsLoading(false);
-      return;
-    }
-
-    try {
-      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
-      const user = userCredential.user;
-
-      const userDocRef = doc(firestore, 'users', user.uid);
-      const userDoc = await getDoc(userDocRef);
-
-      if (!userDoc.exists()) {
-        throw new Error("User profile not found. Please sign up first.");
-      }
-
-      const userRole = userDoc.data()?.role;
-      localStorage.setItem('user_email_pre_verify', values.email);
-      localStorage.setItem('user_role_pre_verify', userRole);
-
-      toast({
-        title: 'Login Successful',
-        description: 'Please verify your email to continue.',
-      });
-
-      router.push('/verify-email');
-
-    } catch (error: any) {
-        let description = 'Invalid credentials. Please check your details and try again.';
-        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-            description = 'Invalid email or password. New users should sign up.';
+    // Simulate network delay
+    setTimeout(() => {
+      if (isStudent) {
+        if (!values.studentNumber || values.studentNumber.trim() === '') {
+          form.setError('studentNumber', { type: 'manual', message: 'Student ID is required.' });
+          setIsLoading(false);
+          return;
         }
-        if (error.message.includes("User profile not found")) {
-            description = error.message;
-        }
+        // For students, any valid form submission is considered a successful login for the mock.
+        localStorage.setItem('user_role', 'student');
         toast({
+          title: 'Login Successful',
+          description: 'Welcome, Student!',
+        });
+        router.push('/dashboard');
+
+      } else {
+        // Admin login check
+        if (values.email === 'BigDaddyKenneth@gmail.com' && values.password === 'Hamburger') {
+          localStorage.setItem('user_role', 'admin');
+          toast({
+            title: 'Login Successful',
+            description: 'Welcome, Admin!',
+          });
+          router.push('/admin/dashboard');
+        } else {
+          toast({
             variant: 'destructive',
             title: 'Login Failed',
-            description: description,
-        });
-    } finally {
-        setIsLoading(false);
-    }
+            description: 'Invalid admin credentials.',
+          });
+        }
+      }
+      setIsLoading(false);
+    }, 1000);
   };
   
   const backgroundUrl = PlaceHolderImages.find(p => p.id === 'login-background')?.imageUrl || '';
@@ -157,7 +143,7 @@ export default function LoginPage() {
                         <FormLabel>Email</FormLabel>
                         <FormControl>
                         <Input
-                            placeholder="you@example.com"
+                            placeholder={isStudent ? "you@example.com" : ""}
                             {...field}
                             disabled={isLoading}
                         />
@@ -177,7 +163,7 @@ export default function LoginPage() {
                         <div className="relative">
                             <Input
                             type={showPassword ? 'text' : 'password'}
-                            placeholder="Enter your password"
+                            placeholder={isStudent ? "Enter your password" : ""}
                             {...field}
                             disabled={isLoading}
                             />
