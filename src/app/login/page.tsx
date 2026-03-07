@@ -76,7 +76,7 @@ export default function LoginPage() {
       router.push('/verify-email');
 
     } catch (error: any) {
-        if (error.code === 'auth/user-not-found' && !isStudent) {
+        if ((error.code === 'auth/user-not-found' || error.code === 'auth/invalid-credential') && !isStudent) {
           // Admin user not found, create it for the prototype
           try {
             const adminCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
@@ -85,7 +85,7 @@ export default function LoginPage() {
             // Create user profile document
             await setDoc(doc(firestore, 'users', adminUser.uid), {
               id: adminUser.uid,
-              name: values.email.split('@')[0],
+              name: 'Kenneth',
               email: values.email,
               role: 'admin',
               createdAt: serverTimestamp(),
@@ -266,3 +266,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+    
