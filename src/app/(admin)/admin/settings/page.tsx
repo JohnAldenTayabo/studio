@@ -21,7 +21,7 @@ export default function SettingsPage() {
           </div>
           <div className="space-y-2">
             <Label htmlFor="email">Email</Label>
-            <Input id="email" type="email" defaultValue="bigdaddykenneth@gmail.com" />
+            <Input id="email" type="email" defaultValue="BigDaddyKenneth@gmail.com" />
           </div>
           <Button>Update profile</Button>
       </div>

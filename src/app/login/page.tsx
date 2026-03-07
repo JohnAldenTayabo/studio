@@ -55,10 +55,10 @@ export default function LoginPage() {
     setTimeout(() => {
         let role = '';
         // Using placeholder credentials for demo
-        const ADMIN_EMAIL = "admin@icct.edu.ph";
-        const ADMIN_PASSWORD = "password";
+        const ADMIN_EMAIL = "BigDaddyKenneth@gmail.com";
+        const ADMIN_PASSWORD = "Hamburger99";
 
-        if (!isStudent && values.email === ADMIN_EMAIL && values.password === ADMIN_PASSWORD) {
+        if (!isStudent && values.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() && values.password === ADMIN_PASSWORD) {
             role = 'admin';
         } else if (isStudent) {
             // For the prototype, any student login is accepted
@@ -148,7 +148,7 @@ export default function LoginPage() {
                         <FormLabel>Email</FormLabel>
                         <FormControl>
                         <Input
-                            placeholder={isStudent ? "you@example.com" : "admin@icct.edu.ph"}
+                            placeholder={isStudent ? "you@example.com" : "BigDaddyKenneth@gmail.com"}
                             {...field}
                             disabled={isLoading}
                         />
