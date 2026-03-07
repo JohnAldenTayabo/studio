@@ -31,18 +31,7 @@ export default function LoginPage() {
   const [isStudent, setIsStudent] = useState(true);
 
   const form = useForm<z.infer<typeof loginSchema>>({
-    resolver: zodResolver(loginSchema.refine(
-        (data) => {
-            if (isStudent) {
-                return !!data.studentNumber && data.studentNumber.length > 0;
-            }
-            return true;
-        },
-        {
-            message: "Student ID is required.",
-            path: ["studentNumber"],
-        }
-    )),
+    resolver: zodResolver(loginSchema),
     defaultValues: {
       studentNumber: '',
       email: '',
@@ -52,17 +41,27 @@ export default function LoginPage() {
 
   const handleLogin = (values: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
+
+    if (isStudent && (!values.studentNumber || values.studentNumber.trim() === '')) {
+      form.setError('studentNumber', { type: 'manual', message: 'Student ID is required.' });
+      setIsLoading(false);
+      return;
+    }
+
+
     setTimeout(() => {
         let role = '';
         // Using placeholder credentials for demo
         const ADMIN_EMAIL = "BigDaddyKenneth@gmail.com";
         const ADMIN_PASSWORD = "Hamburger99";
 
-        if (!isStudent && values.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() && values.password === ADMIN_PASSWORD) {
-            role = 'admin';
-        } else if (isStudent) {
-            // For the prototype, any student login is accepted
+        if (isStudent) {
+            // For the prototype, any student login is accepted as long as the form is valid
             role = 'student';
+        } else { // Admin Login
+            if (values.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() && values.password === ADMIN_PASSWORD) {
+                role = 'admin';
+            }
         }
 
         if (role) {
@@ -148,7 +147,7 @@ export default function LoginPage() {
                         <FormLabel>Email</FormLabel>
                         <FormControl>
                         <Input
-                            placeholder={isStudent ? "you@example.com" : "admin@example.com"}
+                            placeholder={isStudent ? "you@example.com" : "BigDaddyKenneth@gmail.com"}
                             {...field}
                             disabled={isLoading}
                         />
