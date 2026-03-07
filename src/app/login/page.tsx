@@ -47,27 +47,6 @@ export default function LoginPage() {
   const handleLogin = async (values: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
 
-    // MOCK ADMIN LOGIN
-    if (!isStudent && values.email === 'BigDaddyKenneth@gmail.com') {
-        if (values.password === 'Hamburger') {
-            localStorage.setItem('user_role', 'admin');
-            toast({
-                title: 'Admin Login Successful',
-                description: 'Welcome!',
-            });
-            router.push('/admin/dashboard');
-        } else {
-            toast({
-                variant: 'destructive',
-                title: 'Login Failed',
-                description: 'Invalid password for admin.',
-            });
-        }
-        setIsLoading(false);
-        return;
-    }
-
-    // STUDENT LOGIN
     if (isStudent && (!values.studentNumber || values.studentNumber.trim() === '')) {
       form.setError('studentNumber', { type: 'manual', message: 'Student ID is required.' });
       setIsLoading(false);
@@ -78,25 +57,31 @@ export default function LoginPage() {
       const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
-      const userDoc = await getDoc(doc(firestore, 'users', user.uid));
+      const userDocRef = doc(firestore, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
 
-      let role = 'student';
-      if (userDoc.exists()) {
-        role = userDoc.data()?.role || 'student';
+      if (!userDoc.exists()) {
+        throw new Error("User profile not found. Please sign up first.");
       }
+
+      const userRole = userDoc.data()?.role;
+      localStorage.setItem('user_email_pre_verify', values.email);
+      localStorage.setItem('user_role_pre_verify', userRole);
 
       toast({
         title: 'Login Successful',
         description: 'Please verify your email to continue.',
       });
-      localStorage.setItem('user_role_pre_verify', role);
-      localStorage.setItem('user_email_pre_verify', values.email);
+
       router.push('/verify-email');
 
     } catch (error: any) {
         let description = 'Invalid credentials. Please check your details and try again.';
         if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-            description = 'Invalid email or password.';
+            description = 'Invalid email or password. New users should sign up.';
+        }
+        if (error.message.includes("User profile not found")) {
+            description = error.message;
         }
         toast({
             variant: 'destructive',
@@ -172,7 +157,7 @@ export default function LoginPage() {
                         <FormLabel>Email</FormLabel>
                         <FormControl>
                         <Input
-                            placeholder={isStudent ? "you@example.com" : ""}
+                            placeholder="you@example.com"
                             {...field}
                             disabled={isLoading}
                         />
@@ -192,7 +177,7 @@ export default function LoginPage() {
                         <div className="relative">
                             <Input
                             type={showPassword ? 'text' : 'password'}
-                            placeholder={isStudent ? "Enter your password" : ""}
+                            placeholder="Enter your password"
                             {...field}
                             disabled={isLoading}
                             />

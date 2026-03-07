@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -51,17 +52,27 @@ export default function SignupPage() {
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
+      const isAdmin = values.email.toLowerCase() === 'bigdaddykenneth@gmail.com';
+      const userRole = isAdmin ? 'admin' : 'student';
+
       const userProfile = {
         id: user.uid,
         name: values.name,
         email: values.email,
         studentIdNumber: values.studentId,
-        role: 'student',
+        role: userRole,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),
       };
 
       await setDoc(doc(firestore, 'users', user.uid), userProfile);
+      
+      if (isAdmin) {
+        await setDoc(doc(firestore, 'roles_admin', user.uid), {
+          email: user.email,
+          createdAt: serverTimestamp()
+        });
+      }
 
       toast({
         title: 'Account Created!',
@@ -192,5 +203,3 @@ export default function SignupPage() {
     </div>
   );
 }
-
-    
