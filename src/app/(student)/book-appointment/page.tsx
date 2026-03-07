@@ -10,7 +10,10 @@ import { useToast } from '@/hooks/use-toast';
 import { useRouter } from 'next/navigation';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
-import { Upload, X, FileText } from 'lucide-react';
+import { Upload, X, FileText, Loader2 } from 'lucide-react';
+import { useUser, useFirestore, useFirebase } from '@/firebase';
+import { collection, doc, serverTimestamp, setDoc } from 'firebase/firestore';
+import { getStorage, ref, uploadBytesResumable, getDownloadURL } from "firebase/storage";
 
 const timeSlots = [
   '09:00 AM', '09:30 AM', '10:00 AM', '10:30 AM', '11:00 AM', '11:30 AM',
@@ -28,8 +31,12 @@ export default function BookAppointmentPage() {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
   const { toast } = useToast();
   const router = useRouter();
+  const { user } = useUser();
+  const firestore = useFirestore();
+  const { firebaseApp } = useFirebase();
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -44,8 +51,16 @@ export default function BookAppointmentPage() {
     }
   };
 
-  const handleBooking = (e: React.FormEvent) => {
+  const handleBooking = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+       toast({
+        variant: 'destructive',
+        title: 'Not Authenticated',
+        description: 'You must be logged in to book an appointment.',
+      });
+      return;
+    }
     if (!service || !date || !time || !name || !studentId || !email || !contactNumber) {
       toast({
         variant: 'destructive',
@@ -56,14 +71,67 @@ export default function BookAppointmentPage() {
     }
 
     setIsLoading(true);
-    setTimeout(() => {
+
+    try {
+      let documentUrl = '';
+      if (selectedFile) {
+        const storage = getStorage(firebaseApp);
+        const filePath = `appointment-documents/${user.uid}/${Date.now()}-${selectedFile.name}`;
+        const storageRef = ref(storage, filePath);
+        const uploadTask = uploadBytesResumable(storageRef, selectedFile);
+        
+        await uploadTask;
+        documentUrl = await getDownloadURL(uploadTask.snapshot.ref);
+      }
+
+      const appointmentDateTime = new Date(date);
+      const [timeValue, period] = time.split(' ');
+      let [hours, minutes] = timeValue.split(':').map(Number);
+      if (period === 'PM' && hours !== 12) {
+        hours += 12;
+      }
+      if (period === 'AM' && hours === 12) {
+        hours = 0;
+      }
+      appointmentDateTime.setHours(hours, minutes, 0, 0);
+
+      const appointmentsCollection = collection(firestore, 'appointments');
+      const newAppointmentRef = doc(appointmentsCollection);
+
+      const newAppointment = {
+        id: newAppointmentRef.id,
+        studentId: user.uid,
+        studentName: name,
+        studentEmail: email,
+        studentIdNumber: studentId,
+        contactNumber: contactNumber,
+        serviceId: service.toLowerCase().replace(/ /g, '-'),
+        serviceName: service,
+        appointmentDateTime: appointmentDateTime.toISOString(),
+        status: 'Pending',
+        documentUrl: documentUrl,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+
+      await setDoc(newAppointmentRef, newAppointment);
+
       toast({
         title: 'Appointment Booked!',
         description: `Your ${service} appointment is set for ${date.toLocaleDateString()} at ${time}.`,
       });
       router.push('/dashboard');
+
+    } catch (error) {
+      console.error("Booking error:", error);
+      toast({
+        variant: 'destructive',
+        title: 'Booking Failed',
+        description: 'An error occurred while booking your appointment. Please try again.',
+      });
+    } finally {
       setIsLoading(false);
-    }, 1500);
+    }
   };
 
   return (
@@ -101,6 +169,7 @@ export default function BookAppointmentPage() {
                       mode="single"
                       selected={date}
                       onSelect={setDate}
+                      fromDate={new Date()}
                       className="rounded-md"
                     />
                   </div>
@@ -234,6 +303,7 @@ export default function BookAppointmentPage() {
             </div>
             
             <Button type="submit" className="w-full" disabled={isLoading || !service || !date || !time}>
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {isLoading ? 'Booking...' : 'Confirm Appointment'}
             </Button>
           </CardContent>
@@ -242,3 +312,5 @@ export default function BookAppointmentPage() {
     </div>
   );
 }
+
+    

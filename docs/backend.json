@@ -10,13 +10,9 @@
           "type": "string",
           "description": "Unique identifier for the User entity."
         },
-        "firstName": {
+        "name": {
           "type": "string",
-          "description": "The first name of the user."
-        },
-        "lastName": {
-          "type": "string",
-          "description": "The last name of the user."
+          "description": "The full name of the user."
         },
         "email": {
           "type": "string",
@@ -48,8 +44,7 @@
       },
       "required": [
         "id",
-        "firstName",
-        "lastName",
+        "name",
         "email",
         "role",
         "createdAt",
@@ -112,9 +107,29 @@
           "type": "string",
           "description": "Reference to the User entity for the student who booked the appointment. (Relationship: User 1:N Appointment)"
         },
+        "studentName": {
+          "type": "string",
+          "description": "Denormalized name of the student for easy display."
+        },
+        "studentEmail": {
+          "type": "string",
+          "description": "Denormalized email of the student for easy display."
+        },
+        "studentIdNumber": {
+          "type": "string",
+          "description": "Denormalized student ID number for easy display."
+        },
+        "contactNumber": {
+          "type": "string",
+          "description": "Contact number provided by the student during booking."
+        },
         "serviceId": {
           "type": "string",
           "description": "Reference to the Service entity for the type of service booked. (Relationship: Service 1:N Appointment)"
+        },
+        "serviceName": {
+          "type": "string",
+          "description": "Denormalized name of the service for easy display."
         },
         "appointmentDateTime": {
           "type": "string",
@@ -125,23 +140,9 @@
           "type": "string",
           "description": "The current status of the appointment (e.g., 'Pending', 'Confirmed', 'Completed', 'Cancelled')."
         },
-        "notes": {
+        "documentUrl": {
           "type": "string",
-          "description": "Any additional notes or remarks related to the appointment."
-        },
-        "registrarId": {
-          "type": "string",
-          "description": "Reference to the User entity for the administrator/registrar assigned to this appointment. (Relationship: User 1:N Appointment)"
-        },
-        "confirmationSentAt": {
-          "type": "string",
-          "description": "Timestamp when the initial confirmation notification was sent for this appointment.",
-          "format": "date-time"
-        },
-        "reminderSentAt": {
-          "type": "string",
-          "description": "Timestamp when the last reminder notification was sent for this appointment.",
-          "format": "date-time"
+          "description": "URL to the optional document uploaded by the student."
         },
         "createdAt": {
           "type": "string",
@@ -157,7 +158,12 @@
       "required": [
         "id",
         "studentId",
+        "studentName",
+        "studentEmail",
+        "studentIdNumber",
+        "contactNumber",
         "serviceId",
+        "serviceName",
         "appointmentDateTime",
         "status",
         "createdAt",
@@ -254,6 +260,7 @@
         }
       }
     ],
-    "reasoning": "The recommended Firestore structure prioritizes Authorization Independence and Queryable Authorization Patterns (QAPs) by denormalizing crucial authorization context directly into the relevant documents and segregating global roles into dedicated collections. \n\n**Authorization Independence:**\n1.  **Users (`/users/{userId}`):** Each user's profile is stored in a document whose ID matches their `userId`. This makes ownership explicit and self-contained within the path and document `id` field, eliminating the need for `get()` calls to verify ownership for profile-specific actions.\n2.  **Services (`/services/{serviceId}`):** Service definitions are globally accessible or restricted based on a simple 'read all' or 'admin write' rule, requiring no complex hierarchical checks.\n3.  **Appointments (`/appointments/{appointmentId}`):** The `studentId` and `registrarId` are explicitly stored (denormalized) within each `Appointment` document. This is critical for authorization independence. When a student attempts to access an appointment, the security rule only needs to check `request.auth.uid == resource.data.studentId`. Similarly, for a registrar, `request.auth.uid == resource.data.registrarId`. There is no need for `get()` calls to parent collections or related user profiles to determine access rights.\n4.  **Roles (`/roles_admin/{userId}`, `/roles_registrar/{userId}`):** Instead of relying on a `role` field within the `/users/{userId}` document (which would require a `get()` call), global roles are managed through the *existence* of a document in dedicated top-level collections (e.g., `/roles_admin/some_uid`). This makes role checks in security rules extremely efficient and atomic, satisfying the DBAC principle and authorization independence.\n\n**Queryable Authorization Patterns (QAPs):**\n1.  **Students:** Can query `/appointments` using `where('studentId', '==', request.auth.uid)`. The security rules will allow this query and ensure that only appointments matching the authenticated user's ID are returned, directly aligning the query filter with the authorization rule.\n2.  **Registrars:** Given the requirement for registrars to \"organize, monitor schedules, and manage student appointments\" and view an \"admin dashboard showing all bookings and daily schedules,\" registrars will have broader access to `/appointments`. Security rules will check for the existence of `request.auth.uid` in `/roles_registrar` to grant `list` access to all appointments, which supports QAPs as no client-side filtering by a specific registrarId is mandated for *all* appointments.\n3.  **Admins:** Similarly, admins (authenticated via `/roles_admin`) will have full `list` access to `/appointments` and `/users` collections, enabling them to query without restrictions, fully supporting QAPs for their dashboards and reporting.\n4.  **Services:** `/services` can be queried by anyone (authenticated or unauthenticated) to retrieve available services, directly supporting QAPs for public data.\n\nThis design ensures that security rules are straightforward, atomic, and efficient, preventing common pitfalls related to hierarchical data dependencies and enabling robust data access control."
+    "reasoning": "The recommended Firestore structure prioritizes Authorization Independence and Queryable Authorization Patterns (QAPs) by denormalizing crucial authorization context directly into the relevant documents and segregating global roles into dedicated collections. \n\n**Authorization Independence:**\n1.  **Users (`/users/{userId}`):** Each user's profile is stored in a document whose ID matches their `userId`. This makes ownership explicit and self-contained within the path and document `id` field, eliminating the need for `get()` calls to verify ownership for profile-specific actions.\n2.  **Services (`/services/{serviceId}`):** Service definitions are globally accessible or restricted based on a simple 'read all' or 'admin write' rule, requiring no complex hierarchical checks.\n3.  **Appointments (`/appointments/{appointmentId}`):** The `studentId` and `registrarId` are explicitly stored (denormalized) within each `Appointment` document. This is critical for authorization independence. When a student attempts to access an appointment, the security rule only needs to check `request.auth.uid == resource.data.studentId`. Similarly, for a registrar, `request.auth.uid == resource.data.registrarId`. There is no need for `get()` calls to parent collections or related user profiles to determine access rights.\n4.  **Roles (`/roles_admin/{userId}`, `/roles_registrar/{userId}`):** Instead of relying on a `role` field within the `/users/{userId}` document (which would require a `get()` call), global roles are managed through the *existence* of a document in a dedicated top-level collections (e.g., `/roles_admin/some_uid`). This makes role checks in security rules extremely efficient and atomic, satisfying the DBAC principle and authorization independence.\n\n**Queryable Authorization Patterns (QAPs):**\n1.  **Students:** Can query `/appointments` using `where('studentId', '==', request.auth.uid)`. The security rules will allow this query and ensure that only appointments matching the authenticated user's ID are returned, directly aligning the query filter with the authorization rule.\n2.  **Registrars:** Given the requirement for registrars to \"organize, monitor schedules, and manage student appointments\" and view an \"admin dashboard showing all bookings and daily schedules,\" registrars will have broader access to `/appointments`. Security rules will check for the existence of `request.auth.uid` in `/roles_registrar` to grant `list` access to all appointments, which supports QAPs as no client-side filtering by a specific registrarId is mandated for *all* appointments.\n3.  **Admins:** Similarly, admins (authenticated via `/roles_admin`) will have full `list` access to `/appointments` and `/users` collections, enabling them to query without restrictions, fully supporting QAPs for their dashboards and reporting.\n4.  **Services:** `/services` can be queried by anyone (authenticated or unauthenticated) to retrieve available services, directly supporting QAPs for public data.\n\nThis design ensures that security rules are straightforward, atomic, and efficient, preventing common pitfalls related to hierarchical data dependencies and enabling robust data access control."
   }
 }
+    

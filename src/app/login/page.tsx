@@ -7,6 +7,8 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { signInWithEmailAndPassword } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,16 +17,19 @@ import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/icons/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useAuth, useFirestore } from '@/firebase';
 
 const loginSchema = z.object({
   studentNumber: z.string().optional(),
-  email: z.string().min(1, { message: 'Email is required.' }),
+  email: z.string().email({ message: 'Please enter a valid email.' }),
   password: z.string().min(1, { message: 'Password is required.' }),
 });
 
 export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const auth = useAuth();
+  const firestore = useFirestore();
 
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -39,7 +44,7 @@ export default function LoginPage() {
     },
   });
 
-  const handleLogin = (values: z.infer<typeof loginSchema>) => {
+  const handleLogin = async (values: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
 
     if (isStudent && (!values.studentNumber || values.studentNumber.trim() === '')) {
@@ -48,39 +53,49 @@ export default function LoginPage() {
       return;
     }
 
+    try {
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
 
-    setTimeout(() => {
-        let role = '';
-        // Using placeholder credentials for demo
-        const ADMIN_EMAIL = "BigDaddyKenneth@gmail.com";
-        const ADMIN_PASSWORD = "Hamburger99";
+      const userDocRef = doc(firestore, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
+      
+      let role = 'student'; // Default role
+      if (userDoc.exists()) {
+          const userData = userDoc.data();
+          role = userData.role || 'student';
+      } else if (values.email.toLowerCase() === 'bigdaddykenneth@gmail.com') {
+          // Fallback for pre-seeded admin
+          const adminDocRef = doc(firestore, 'roles_admin', user.uid);
+          const adminDoc = await getDoc(adminDocRef);
+          if(adminDoc.exists()) {
+            role = 'admin';
+          }
+      }
 
-        if (isStudent) {
-            // For the prototype, any student login is accepted as long as the form is valid
-            role = 'student';
-        } else { // Admin Login
-            if (values.email.toLowerCase() === ADMIN_EMAIL.toLowerCase() && values.password === ADMIN_PASSWORD) {
-                role = 'admin';
-            }
+      toast({
+        title: 'Login Successful',
+        description: 'Please verify your email to continue.',
+      });
+      localStorage.setItem('user_role_pre_verify', role);
+      localStorage.setItem('user_email_pre_verify', values.email);
+      router.push('/verify-email');
+
+    } catch (error: any) {
+        let description = 'Invalid credentials. Please check your details and try again.';
+        if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password') {
+            description = 'Invalid email or password.';
+        } else if (error.code === 'auth/invalid-credential') {
+             description = 'Invalid credentials provided.';
         }
-
-        if (role) {
-            toast({
-              title: 'Login Successful',
-              description: 'Please verify your email to continue.',
-            });
-            localStorage.setItem('user_role_pre_verify', role);
-            localStorage.setItem('user_email_pre_verify', values.email); // Store email to show on verify page
-            router.push('/verify-email');
-        } else {
-            toast({
-              variant: 'destructive',
-              title: 'Login Failed',
-              description: 'Invalid credentials. Please check your details and try again.',
-            });
-        }
+        toast({
+            variant: 'destructive',
+            title: 'Login Failed',
+            description: description,
+        });
+    } finally {
         setIsLoading(false);
-    }, 1000);
+    }
   };
   
   const backgroundUrl = PlaceHolderImages.find(p => p.id === 'login-background')?.imageUrl || '';
@@ -218,3 +233,5 @@ export default function LoginPage() {
     </div>
   );
 }
+
+    

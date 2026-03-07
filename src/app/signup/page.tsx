@@ -6,6 +6,8 @@ import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
+import { createUserWithEmailAndPassword } from 'firebase/auth';
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +16,8 @@ import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/icons/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { useAuth, useFirestore } from '@/firebase';
+
 
 const signupSchema = z.object({
   name: z.string().min(1, { message: 'Full name is required.' }),
@@ -25,6 +29,9 @@ const signupSchema = z.object({
 export default function SignupPage() {
   const router = useRouter();
   const { toast } = useToast();
+  const auth = useAuth();
+  const firestore = useFirestore();
+
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
@@ -38,17 +45,43 @@ export default function SignupPage() {
     },
   });
 
-  const handleSignup = (values: z.infer<typeof signupSchema>) => {
+  const handleSignup = async (values: z.infer<typeof signupSchema>) => {
     setIsLoading(true);
+    try {
+      const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
 
-    setTimeout(() => {
+      const userProfile = {
+        id: user.uid,
+        name: values.name,
+        email: values.email,
+        studentIdNumber: values.studentId,
+        role: 'student',
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      };
+
+      await setDoc(doc(firestore, 'users', user.uid), userProfile);
+
       toast({
         title: 'Account Created!',
         description: 'You have successfully signed up. Redirecting to login...',
       });
       router.push('/login');
+
+    } catch (error: any) {
+      let description = 'An unexpected error occurred. Please try again.';
+      if (error.code === 'auth/email-already-in-use') {
+        description = 'This email address is already in use.';
+      }
+      toast({
+        variant: 'destructive',
+        title: 'Signup Failed',
+        description: description,
+      });
+    } finally {
       setIsLoading(false);
-    }, 1500);
+    }
   };
 
   const backgroundUrl = PlaceHolderImages.find(p => p.id === 'login-background')?.imageUrl || '';
@@ -159,3 +192,5 @@ export default function SignupPage() {
     </div>
   );
 }
+
+    

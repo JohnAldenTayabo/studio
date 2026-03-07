@@ -11,6 +11,7 @@ import { MoreHorizontal, MessageSquare, Send } from "lucide-react"
 import { useToast } from "@/hooks/use-toast"
 import { sendPersonalizedReminder } from "@/ai/flows/personalized-appointment-reminders"
 import { smartFollowUpAfterAppointments } from "@/ai/flows/smart-follow-up-after-appointments"
+import Link from "next/link"
 
 const statusColors: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
   Confirmed: 'default',
@@ -23,10 +24,10 @@ async function handleSendReminder(appointment: Appointment, toast: any) {
     toast({ title: 'AI Assistant', description: 'Generating personalized reminder...' });
     try {
       const result = await sendPersonalizedReminder({
-        studentName: appointment.student.name,
-        studentEmail: appointment.student.email,
-        appointmentType: appointment.service,
-        appointmentDateTime: `${appointment.date}T${new Date(`1970-01-01T${appointment.time}`).toTimeString().split(' ')[0]}`,
+        studentName: appointment.studentName,
+        studentEmail: appointment.studentEmail,
+        appointmentType: appointment.serviceName,
+        appointmentDateTime: appointment.appointmentDateTime,
         bookingStatus: appointment.status,
       });
       if (result.emailSent) {
@@ -43,9 +44,9 @@ async function handleSendFollowUp(appointment: Appointment, toast: any) {
     toast({ title: 'AI Assistant', description: 'Generating smart follow-up...' });
     try {
         const result = await smartFollowUpAfterAppointments({
-            studentEmail: appointment.student.email,
-            appointmentType: appointment.service,
-            appointmentDate: appointment.date,
+            studentEmail: appointment.studentEmail,
+            appointmentType: appointment.serviceName,
+            appointmentDate: new Date(appointment.appointmentDateTime).toLocaleDateString(),
             additionalNotes: 'Please ensure you have submitted all required documents.'
         });
         if (result.success) {
@@ -79,34 +80,36 @@ export const columns: ColumnDef<Appointment>[] = [
     enableHiding: false,
   },
   {
-    accessorKey: "student",
+    accessorKey: "studentName",
     header: "Student",
     cell: ({ row }) => {
-      const { name, email, avatar } = row.original.student
+      const { studentName, studentEmail, studentId } = row.original
       return (
         <div className="flex items-center gap-3">
           <Avatar className="h-8 w-8">
-            <AvatarImage data-ai-hint="person portrait" src={`https://picsum.photos/seed/${avatar}/40/40`} alt={name} />
-            <AvatarFallback>{name.charAt(0)}</AvatarFallback>
+            <AvatarImage data-ai-hint="person portrait" src={`https://picsum.photos/seed/${studentId}/40/40`} alt={studentName} />
+            <AvatarFallback>{studentName?.charAt(0)}</AvatarFallback>
           </Avatar>
           <div>
-            <div className="font-medium">{name}</div>
-            <div className="text-sm text-muted-foreground">{email}</div>
+            <div className="font-medium">{studentName}</div>
+            <div className="text-sm text-muted-foreground">{studentEmail}</div>
           </div>
         </div>
       )
     },
   },
   {
-    accessorKey: "service",
+    accessorKey: "serviceName",
     header: "Service",
   },
   {
-    accessorKey: "date",
+    accessorKey: "appointmentDateTime",
     header: "Date & Time",
     cell: ({ row }) => {
-      const { date, time } = row.original;
-      return `${new Date(date).toLocaleDateString()} at ${time}`
+      const { appointmentDateTime } = row.original;
+      if (!appointmentDateTime) return null;
+      const date = new Date(appointmentDateTime);
+      return `${date.toLocaleDateString()} at ${date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
     }
   },
   {
@@ -136,6 +139,13 @@ export const columns: ColumnDef<Appointment>[] = [
             <DropdownMenuItem onClick={() => navigator.clipboard.writeText(appointment.id)}>
               Copy ID
             </DropdownMenuItem>
+            {appointment.documentUrl && (
+              <DropdownMenuItem asChild>
+                <Link href={appointment.documentUrl} target="_blank" rel="noopener noreferrer">
+                  View Document
+                </Link>
+              </DropdownMenuItem>
+            )}
             <DropdownMenuSeparator />
             <DropdownMenuItem>Approve</DropdownMenuItem>
             <DropdownMenuItem>Cancel</DropdownMenuItem>
@@ -155,3 +165,5 @@ export const columns: ColumnDef<Appointment>[] = [
     },
   },
 ]
+
+    
