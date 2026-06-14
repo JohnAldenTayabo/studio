@@ -1,14 +1,14 @@
+
 'use client';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Logo } from '@/components/icons/logo';
-import { LayoutDashboard, CalendarPlus, LogOut, Settings, HelpCircle } from 'lucide-react';
+import { LayoutDashboard, CalendarPlus, LogOut, HelpCircle } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { User } from "lucide-react";
 
 export default function StudentLayout({
   children,
@@ -19,20 +19,24 @@ export default function StudentLayout({
   const router = useRouter();
   const [isClient, setIsClient] = useState(false);
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [userName, setUserName] = useState<string>('Student');
 
   useEffect(() => {
     setIsClient(true);
     const role = localStorage.getItem('user_role');
+    const name = localStorage.getItem('user_name');
     setUserRole(role);
+    if (name) setUserName(name);
   }, []);
 
   const handleLogout = () => {
     localStorage.removeItem('user_role');
+    localStorage.removeItem('user_name');
     router.push('/login');
   };
   
   if (!isClient) {
-    return null; // or a loading skeleton
+    return null;
   }
 
   const isLoggedIn = !!userRole;
@@ -49,7 +53,7 @@ export default function StudentLayout({
                 className="flex items-center gap-2 text-lg font-semibold md:text-base"
               >
                 <Logo className="h-6 w-auto text-primary" />
-                <span className="sr-only">Schedule System Prototype</span>
+                <span className="sr-only">Schedule System</span>
               </Link>
               <Link
                 href="/dashboard"
@@ -82,13 +86,13 @@ export default function StudentLayout({
                   <Button variant="secondary" size="icon" className="rounded-full">
                     <Avatar>
                       <AvatarImage data-ai-hint="person portrait" src="https://picsum.photos/seed/student/40/40" />
-                      <AvatarFallback>S</AvatarFallback>
+                      <AvatarFallback>{userName.charAt(0)}</AvatarFallback>
                     </Avatar>
                     <span className="sr-only">Toggle user menu</span>
                   </Button>
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end">
-                  <DropdownMenuLabel>My Account</DropdownMenuLabel>
+                  <DropdownMenuLabel>{userName}</DropdownMenuLabel>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
                       <Link href="/dashboard"><LayoutDashboard className="mr-2 h-4 w-4" />Dashboard</Link>
@@ -100,10 +104,6 @@ export default function StudentLayout({
                   )}
                   <DropdownMenuItem asChild>
                       <Link href="/help-center"><HelpCircle className="mr-2 h-4 w-4" />Help Center</Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem disabled>
-                    <Settings className="mr-2 h-4 w-4" />
-                    Settings
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem onClick={handleLogout}>
@@ -122,7 +122,7 @@ export default function StudentLayout({
                 className="flex items-center gap-2 text-lg font-semibold md:text-base"
               >
                 <Logo className="h-6 w-auto text-primary" />
-                <span className="sr-only">Schedule System Prototype</span>
+                <span className="sr-only">Schedule System</span>
               </Link>
             </nav>
             <div className="flex items-center gap-2">

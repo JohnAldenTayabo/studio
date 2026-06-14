@@ -16,7 +16,6 @@ import { Logo } from '@/components/icons/logo';
 import { Eye, EyeOff, Loader2 } from 'lucide-react';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 
-
 const signupSchema = z.object({
   name: z.string().min(1, { message: 'Full name is required.' }),
   studentId: z.string().min(1, { message: 'Student ID is required.' }),
@@ -31,16 +30,29 @@ export default function SignupPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
+  const form = useForm<z.infer<typeof signupSchema>>({
+    resolver: zodResolver(signupSchema),
+    defaultValues: {
+      name: '',
+      studentId: '',
+      email: '',
+      password: '',
+    },
+  });
+
   const handleSignup = (values: z.infer<typeof signupSchema>) => {
     setIsLoading(true);
     
-    // Simulate account creation for the prototype
+    // Simulate mock signup
     setTimeout(() => {
       localStorage.setItem('user_role_pre_verify', 'student');
       localStorage.setItem('user_email_pre_verify', values.email);
+      localStorage.setItem('user_name', values.name);
+      localStorage.setItem('user_student_id', values.studentId);
+      
       toast({
         title: 'Account Created!',
-        description: 'Please verify your email address.',
+        description: 'Please verify your account.',
       });
       router.push('/verify-email');
       setIsLoading(false);
@@ -154,10 +166,4 @@ export default function SignupPage() {
       </div>
     </div>
   );
-}
-
-// Minimal form setup for the mock signup
-const form = {
-    control: {} as any,
-    handleSubmit: (fn: any) => (e: any) => { e.preventDefault(); fn({ name: 'Juan', studentId: '123', email: 'test@test.com', password: 'password' }); }
 }

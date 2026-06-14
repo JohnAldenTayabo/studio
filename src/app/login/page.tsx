@@ -42,16 +42,17 @@ export default function LoginPage() {
   const handleLogin = (values: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
 
-    // Simulate network delay
+    // Simulate mock login
     setTimeout(() => {
       if (!isStudent) {
         // Admin login check
         if (values.email === 'BigDaddyKenneth@gmail.com' && values.password === 'Hamburger') {
           localStorage.setItem('user_role_pre_verify', 'admin');
           localStorage.setItem('user_email_pre_verify', values.email);
+          localStorage.setItem('user_name', 'Kenneth');
           toast({
-            title: 'Redirecting',
-            description: 'Please verify your identity.',
+            title: 'Success',
+            description: 'Redirecting to verification...',
           });
           router.push('/verify-email');
         } else {
@@ -63,12 +64,13 @@ export default function LoginPage() {
           setIsLoading(false);
         }
       } else {
-        // Student login check
+        // Student login check (Accepts any email for the prototype)
         localStorage.setItem('user_role_pre_verify', 'student');
         localStorage.setItem('user_email_pre_verify', values.email);
+        localStorage.setItem('user_name', 'Juan Dela Cruz');
         toast({
-          title: 'Redirecting',
-          description: 'Please verify your identity.',
+          title: 'Success',
+          description: 'Redirecting to verification...',
         });
         router.push('/verify-email');
       }
@@ -139,7 +141,7 @@ export default function LoginPage() {
                         <FormLabel>Email</FormLabel>
                         <FormControl>
                         <Input
-                            placeholder=""
+                            placeholder="Email address"
                             {...field}
                             disabled={isLoading}
                         />
@@ -159,7 +161,7 @@ export default function LoginPage() {
                         <div className="relative">
                             <Input
                             type={showPassword ? 'text' : 'password'}
-                            placeholder=""
+                            placeholder="Password"
                             {...field}
                             disabled={isLoading}
                             />
