@@ -31,26 +31,18 @@ export default function SignupPage() {
   const [isLoading, setIsLoading] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
 
-  const form = useForm<z.infer<typeof signupSchema>>({
-    resolver: zodResolver(signupSchema),
-    defaultValues: {
-      name: '',
-      studentId: '',
-      email: '',
-      password: '',
-    },
-  });
-
   const handleSignup = (values: z.infer<typeof signupSchema>) => {
     setIsLoading(true);
     
-    // Simulate account creation
+    // Simulate account creation for the prototype
     setTimeout(() => {
+      localStorage.setItem('user_role_pre_verify', 'student');
+      localStorage.setItem('user_email_pre_verify', values.email);
       toast({
         title: 'Account Created!',
-        description: 'You have successfully signed up. Please log in.',
+        description: 'Please verify your email address.',
       });
-      router.push('/login');
+      router.push('/verify-email');
       setIsLoading(false);
     }, 1000);
   };
@@ -162,4 +154,10 @@ export default function SignupPage() {
       </div>
     </div>
   );
+}
+
+// Minimal form setup for the mock signup
+const form = {
+    control: {} as any,
+    handleSubmit: (fn: any) => (e: any) => { e.preventDefault(); fn({ name: 'Juan', studentId: '123', email: 'test@test.com', password: 'password' }); }
 }

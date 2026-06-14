@@ -44,38 +44,34 @@ export default function LoginPage() {
 
     // Simulate network delay
     setTimeout(() => {
-      if (isStudent) {
-        if (!values.studentNumber || values.studentNumber.trim() === '') {
-          form.setError('studentNumber', { type: 'manual', message: 'Student ID is required.' });
-          setIsLoading(false);
-          return;
-        }
-        // For students, any valid form submission is considered a successful login for the mock.
-        localStorage.setItem('user_role', 'student');
-        toast({
-          title: 'Login Successful',
-          description: 'Welcome, Student!',
-        });
-        router.push('/dashboard');
-
-      } else {
+      if (!isStudent) {
         // Admin login check
         if (values.email === 'BigDaddyKenneth@gmail.com' && values.password === 'Hamburger') {
-          localStorage.setItem('user_role', 'admin');
+          localStorage.setItem('user_role_pre_verify', 'admin');
+          localStorage.setItem('user_email_pre_verify', values.email);
           toast({
-            title: 'Login Successful',
-            description: 'Welcome, Admin!',
+            title: 'Redirecting',
+            description: 'Please verify your identity.',
           });
-          router.push('/admin/dashboard');
+          router.push('/verify-email');
         } else {
           toast({
             variant: 'destructive',
             title: 'Login Failed',
             description: 'Invalid admin credentials.',
           });
+          setIsLoading(false);
         }
+      } else {
+        // Student login check
+        localStorage.setItem('user_role_pre_verify', 'student');
+        localStorage.setItem('user_email_pre_verify', values.email);
+        toast({
+          title: 'Redirecting',
+          description: 'Please verify your identity.',
+        });
+        router.push('/verify-email');
       }
-      setIsLoading(false);
     }, 1000);
   };
   
@@ -105,8 +101,8 @@ export default function LoginPage() {
                 size="sm"
                 className="absolute top-4 right-4 h-8 text-xs"
                 onClick={() => {
-                setIsStudent(!isStudent);
-                form.reset();
+                  setIsStudent(!isStudent);
+                  form.reset();
                 }}
             >
                 {isStudent ? 'Admin Login' : 'Student Login'}
@@ -143,7 +139,7 @@ export default function LoginPage() {
                         <FormLabel>Email</FormLabel>
                         <FormControl>
                         <Input
-                            placeholder={isStudent ? "you@example.com" : ""}
+                            placeholder=""
                             {...field}
                             disabled={isLoading}
                         />
@@ -163,7 +159,7 @@ export default function LoginPage() {
                         <div className="relative">
                             <Input
                             type={showPassword ? 'text' : 'password'}
-                            placeholder={isStudent ? "Enter your password" : ""}
+                            placeholder=""
                             {...field}
                             disabled={isLoading}
                             />

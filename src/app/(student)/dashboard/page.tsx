@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect, useState, useMemo } from 'react';
@@ -16,26 +17,19 @@ const statusColors: { [key: string]: 'default' | 'secondary' | 'destructive' | '
   Cancelled: 'destructive',
 };
 
-const serviceIcons: { [key: string]: React.ReactNode } = {
-  'SOG': <FileText className="h-4 w-4 text-muted-foreground" />,
-  'Prospectus Evaluation': <CheckCircle className="h-4 w-4 text-muted-foreground" />
-};
-
 export default function StudentDashboard() {
   const [userRole, setUserRole] = useState<string | null>(null);
   
-  // Using mock data instead of fetching from Firebase
+  // Using mock data for the prototype
   const studentAppointments = mockAppointments; 
   const isLoading = false;
 
   useEffect(() => {
-    // This code runs only on the client
     setUserRole(localStorage.getItem('user_role'));
   }, []);
   
   const upcomingAppointments = useMemo(() => studentAppointments?.filter(a => a.status === 'Confirmed' || a.status === 'Pending') || [], [studentAppointments]);
   const pastAppointments = useMemo(() => studentAppointments?.filter(a => a.status === 'Completed' || a.status === 'Cancelled') || [], [studentAppointments]);
-
 
   return (
     <div className="grid flex-1 items-start gap-4 md:gap-8">
@@ -54,8 +48,7 @@ export default function StudentDashboard() {
       <div className="space-y-6">
         <section>
           <h2 className="text-xl font-semibold mb-4 font-headline">Upcoming Appointments</h2>
-          {isLoading ? ( <p>Loading appointments...</p>) :
-          upcomingAppointments.length > 0 ? (
+          {upcomingAppointments.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {upcomingAppointments.map(app => (
                 <Card key={app.id}>
@@ -89,8 +82,7 @@ export default function StudentDashboard() {
 
         <section>
           <h2 className="text-xl font-semibold mb-4 font-headline">Past Appointments</h2>
-           {isLoading ? ( <p>Loading appointments...</p>) :
-          pastAppointments.length > 0 ? (
+          {pastAppointments.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
                 {pastAppointments.map(app => (
                     <Card key={app.id} className="bg-muted">

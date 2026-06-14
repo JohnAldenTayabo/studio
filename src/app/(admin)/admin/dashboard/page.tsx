@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useMemo } from 'react';
@@ -37,13 +38,13 @@ const statusColors: { [key: string]: 'default' | 'secondary' | 'destructive' | '
   };
 
 export default function DashboardPage() {
-  // Using mock data instead of fetching from Firebase
+  // Using mock data for the prototype to ensure stability
   const appointments = mockAppointments;
-  const isLoading = false; // Data is available immediately
+  const isLoading = false;
 
   const upcomingAppointments = useMemo(() => {
     return (appointments || [])
-      .filter((a) => new Date(a.appointmentDateTime) >= new Date() && a.status !== 'Cancelled' && a.status !== 'Completed')
+      .filter((a) => a.status === 'Pending' || a.status === 'Confirmed')
       .sort((a, b) => new Date(a.appointmentDateTime).getTime() - new Date(b.appointmentDateTime).getTime())
       .slice(0, 5);
   }, [appointments]);
@@ -51,10 +52,7 @@ export default function DashboardPage() {
   const totalAppointments = appointments?.length || 0;
   const pendingAppointments = appointments?.filter(a => a.status === 'Pending').length || 0;
   const completedThisMonth = useMemo(() => {
-    const startOfMonth = new Date();
-    startOfMonth.setDate(1);
-    startOfMonth.setHours(0, 0, 0, 0);
-    return (appointments || []).filter(a => a.status === 'Completed' && new Date(a.appointmentDateTime) >= startOfMonth).length;
+    return (appointments || []).filter(a => a.status === 'Completed').length;
   }, [appointments]);
 
   const uniqueStudents = useMemo(() => {
@@ -75,7 +73,7 @@ export default function DashboardPage() {
             <Calendar className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {isLoading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">{totalAppointments}</div>}
+            <div className="text-2xl font-bold">{totalAppointments}</div>
             <p className="text-xs text-muted-foreground">in the system</p>
           </CardContent>
         </Card>
@@ -87,21 +85,21 @@ export default function DashboardPage() {
             <CalendarClock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {isLoading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">+{pendingAppointments}</div>}
+            <div className="text-2xl font-bold">+{pendingAppointments}</div>
             <p className="text-xs text-muted-foreground">awaiting confirmation</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardTitle className="text-sm font-medium">
-              Completed This Month
+              Completed Total
             </CardTitle>
             <CalendarCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-             {isLoading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">+{completedThisMonth}</div>}
+            <div className="text-2xl font-bold">+{completedThisMonth}</div>
             <p className="text-xs text-muted-foreground">
-              since the start of the month
+              overall completed
             </p>
           </CardContent>
         </Card>
@@ -111,7 +109,7 @@ export default function DashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            {isLoading ? <Skeleton className="h-8 w-1/2" /> : <div className="text-2xl font-bold">+{uniqueStudents}</div>}
+            <div className="text-2xl font-bold">+{uniqueStudents}</div>
             <p className="text-xs text-muted-foreground">
               have booked appointments
             </p>
@@ -141,13 +139,7 @@ export default function DashboardPage() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {isLoading ? (
-                Array.from({ length: 3 }).map((_, i) => (
-                  <TableRow key={i}>
-                    <TableCell colSpan={4}><Skeleton className="h-8 w-full" /></TableCell>
-                  </TableRow>
-                ))
-              ) : upcomingAppointments.length > 0 ? (
+              {upcomingAppointments.length > 0 ? (
                 upcomingAppointments.map((appointment: Appointment) => (
                   <TableRow key={appointment.id}>
                     <TableCell>

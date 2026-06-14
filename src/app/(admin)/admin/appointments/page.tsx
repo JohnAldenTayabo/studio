@@ -1,3 +1,4 @@
+
 'use client';
 
 import { DataTable } from "./data-table"
@@ -5,13 +6,13 @@ import { columns } from "./columns"
 import { mockAppointments } from "@/lib/mock-data";
 
 export default function AppointmentsPage() {
-  // Using mock data instead of fetching from Firebase
+  // Explicitly using mock data for the prototype
   const appointments = mockAppointments;
-  const isLoading = false; // Data is available immediately
+  const isLoading = false;
   const error = null;
 
   if (error) {
-    return <div>Error: {error.message}</div>
+    return <div className="p-4">Error loading appointments. Please try again later.</div>
   }
 
   return (
