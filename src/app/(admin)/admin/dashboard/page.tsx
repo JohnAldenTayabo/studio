@@ -27,7 +27,6 @@ import {
 import type { Appointment } from '@/lib/data';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
 import { mockAppointments } from '@/lib/mock-data';
 
 const statusColors: { [key: string]: 'default' | 'secondary' | 'destructive' | 'outline' } = {
@@ -38,29 +37,24 @@ const statusColors: { [key: string]: 'default' | 'secondary' | 'destructive' | '
   };
 
 export default function DashboardPage() {
-  // Using mock data for the prototype to ensure stability
+  // Using stable mock data for the prototype
   const appointments = mockAppointments;
-  const isLoading = false;
 
   const upcomingAppointments = useMemo(() => {
-    return (appointments || [])
+    return [...appointments]
       .filter((a) => a.status === 'Pending' || a.status === 'Confirmed')
       .sort((a, b) => new Date(a.appointmentDateTime).getTime() - new Date(b.appointmentDateTime).getTime())
       .slice(0, 5);
   }, [appointments]);
   
-  const totalAppointments = appointments?.length || 0;
-  const pendingAppointments = appointments?.filter(a => a.status === 'Pending').length || 0;
-  const completedThisMonth = useMemo(() => {
-    return (appointments || []).filter(a => a.status === 'Completed').length;
-  }, [appointments]);
+  const totalAppointments = appointments.length;
+  const pendingAppointments = appointments.filter(a => a.status === 'Pending').length;
+  const completedTotal = appointments.filter(a => a.status === 'Completed').length;
 
   const uniqueStudents = useMemo(() => {
-    if (!appointments) return 0;
     const studentIds = new Set(appointments.map(a => a.studentId));
     return studentIds.size;
   }, [appointments]);
-
 
   return (
     <div className="space-y-6">
@@ -74,7 +68,7 @@ export default function DashboardPage() {
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{totalAppointments}</div>
-            <p className="text-xs text-muted-foreground">in the system</p>
+            <p className="text-xs text-muted-foreground">in the mock database</p>
           </CardContent>
         </Card>
         <Card>
@@ -85,7 +79,7 @@ export default function DashboardPage() {
             <CalendarClock className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+{pendingAppointments}</div>
+            <div className="text-2xl font-bold">{pendingAppointments}</div>
             <p className="text-xs text-muted-foreground">awaiting confirmation</p>
           </CardContent>
         </Card>
@@ -97,9 +91,9 @@ export default function DashboardPage() {
             <CalendarCheck className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+{completedThisMonth}</div>
+            <div className="text-2xl font-bold">{completedTotal}</div>
             <p className="text-xs text-muted-foreground">
-              overall completed
+              successful visits
             </p>
           </CardContent>
         </Card>
@@ -109,9 +103,9 @@ export default function DashboardPage() {
             <Users className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">+{uniqueStudents}</div>
+            <div className="text-2xl font-bold">{uniqueStudents}</div>
             <p className="text-xs text-muted-foreground">
-              have booked appointments
+              total student count
             </p>
           </CardContent>
         </Card>
@@ -166,12 +160,7 @@ export default function DashboardPage() {
                     </TableCell>
                     <TableCell>{appointment.serviceName}</TableCell>
                     <TableCell>
-                      {new Date(appointment.appointmentDateTime).toLocaleDateString('en-US', {
-                        month: 'long',
-                        day: 'numeric',
-                        year: 'numeric',
-                      })}{' '}
-                      at {new Date(appointment.appointmentDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {new Date(appointment.appointmentDateTime).toLocaleDateString()} at {new Date(appointment.appointmentDateTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </TableCell>
                     <TableCell>
                       <Badge variant={statusColors[appointment.status]}>
@@ -183,7 +172,7 @@ export default function DashboardPage() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={4} className="h-24 text-center">
-                    No upcoming appointments.
+                    No upcoming appointments found.
                   </TableCell>
                 </TableRow>
               )}

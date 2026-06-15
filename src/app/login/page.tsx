@@ -42,16 +42,15 @@ export default function LoginPage() {
   const handleLogin = (values: z.infer<typeof loginSchema>) => {
     setIsLoading(true);
 
-    // Simulate mock login
     setTimeout(() => {
       if (!isStudent) {
-        // Admin login check
-        if (values.email === 'BigDaddyKenneth@gmail.com' && values.password === 'Hamburger') {
+        // Mock Admin credentials
+        if (values.email.toLowerCase() === 'bigdaddykenneth@gmail.com' && values.password === 'Hamburger') {
           localStorage.setItem('user_role_pre_verify', 'admin');
           localStorage.setItem('user_email_pre_verify', values.email);
           localStorage.setItem('user_name', 'Kenneth');
           toast({
-            title: 'Success',
+            title: 'Admin Session Started',
             description: 'Redirecting to verification...',
           });
           router.push('/verify-email');
@@ -59,17 +58,17 @@ export default function LoginPage() {
           toast({
             variant: 'destructive',
             title: 'Login Failed',
-            description: 'Invalid admin credentials.',
+            description: 'Invalid administrator credentials.',
           });
           setIsLoading(false);
         }
       } else {
-        // Student login check (Accepts any email for the prototype)
+        // Mock Student login (Accepts any email)
         localStorage.setItem('user_role_pre_verify', 'student');
         localStorage.setItem('user_email_pre_verify', values.email);
         localStorage.setItem('user_name', 'Juan Dela Cruz');
         toast({
-          title: 'Success',
+          title: 'Student Session Started',
           description: 'Redirecting to verification...',
         });
         router.push('/verify-email');
@@ -107,7 +106,7 @@ export default function LoginPage() {
                   form.reset();
                 }}
             >
-                {isStudent ? 'Admin Login' : 'Student Login'}
+                {isStudent ? 'Switch to Admin' : 'Switch to Student'}
             </Button>
             
             <Form {...form}>
@@ -122,7 +121,7 @@ export default function LoginPage() {
                             <FormLabel>Student ID</FormLabel>
                             <FormControl>
                             <Input
-                                placeholder="Ex. UA20237847"
+                                placeholder="UA20237847"
                                 {...field}
                                 disabled={isLoading}
                             />
@@ -184,7 +183,7 @@ export default function LoginPage() {
                 
                 <div className="flex items-center justify-between text-sm">
                     <Link href="/help-center" className="text-primary hover:underline">
-                        Help Center / Support
+                        Help Center
                     </Link>
                     <Link href="/forgot-password" className="font-medium text-primary hover:underline">
                         Forgot Password?

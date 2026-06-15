@@ -1,3 +1,4 @@
+
 import type { Appointment } from './data';
 
 export const mockAppointments: Appointment[] = [
@@ -13,8 +14,8 @@ export const mockAppointments: Appointment[] = [
     appointmentDateTime: new Date(new Date().setDate(new Date().getDate() + 2)).toISOString(),
     status: 'Confirmed',
     documentUrl: 'https://example.com/document1.pdf',
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     id: '2',
@@ -27,8 +28,8 @@ export const mockAppointments: Appointment[] = [
     serviceName: 'Prospectus Evaluation',
     appointmentDateTime: new Date(new Date().setDate(new Date().getDate() + 3)).toISOString(),
     status: 'Pending',
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     id: '3',
@@ -41,8 +42,8 @@ export const mockAppointments: Appointment[] = [
     serviceName: 'SOG',
     appointmentDateTime: new Date(new Date().setDate(new Date().getDate() - 5)).toISOString(),
     status: 'Completed',
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     id: '4',
@@ -55,12 +56,12 @@ export const mockAppointments: Appointment[] = [
     serviceName: 'Prospectus Evaluation',
     appointmentDateTime: new Date(new Date().setDate(new Date().getDate() - 10)).toISOString(),
     status: 'Cancelled',
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
   {
     id: '5',
-    studentId: 'student1', // Another one for John Doe
+    studentId: 'student1',
     studentName: 'John Doe',
     studentEmail: 'john.doe@example.com',
     studentIdNumber: 'S-2024-001',
@@ -69,7 +70,7 @@ export const mockAppointments: Appointment[] = [
     serviceName: 'Prospectus Evaluation',
     appointmentDateTime: new Date(new Date().setDate(new Date().getDate() + 7)).toISOString(),
     status: 'Pending',
-    createdAt: new Date(),
-    updatedAt: new Date(),
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
   },
 ];
